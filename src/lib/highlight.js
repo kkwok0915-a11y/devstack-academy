@@ -1,0 +1,154 @@
+// A small syntax highlighter for the languages in this course. It reads the code from
+// left to right, and the first rule that fits decides the colour of the next piece.
+// Each rule is [colour, pattern, optional test of the character before].
+
+const words = (list) => new RegExp(`(?:${list.trim().split(/\s+/).join('|')})(?![\\w$])`, 'y');
+
+const startsWord = (before) => before === '' || /\s/.test(before);
+const notAfterDot = (before) => before !== '.';
+const notAfterName = (before) => !/[\w)\]]/.test(before);
+
+const SWIFT = [
+  ['comment', /\/\/.*|\/\*[\s\S]*?\*\//y],
+  ['string', /#"[^\n]*?"#|"(?:\\.|[^"\\\n])*"/y],
+  ['attribute', /[@#][A-Za-z_]\w*/y],
+  ['number', /\d[\d_]*(?:\.\d+)?/y],
+  [
+    'keyword',
+    words(`actor any as async await break case catch class continue default defer deinit do else
+      enum extension false final for func get guard if import in init inout is let mutating nil
+      nonisolated private protocol return self Self set some static struct super switch throw
+      throws true try unowned var weak where while`),
+    notAfterDot,
+  ],
+  ['type', /[A-Z]\w*/y],
+  ['function', /[a-z_]\w*(?=\()/y],
+  ['plain', /[\w$]+/y],
+];
+
+const JSX = [
+  ['comment', /\/\/.*|\/\*[\s\S]*?\*\/|^# .*/my],
+  ['string', /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/y],
+  ['tag', /<\/?[A-Za-z][\w.]*/y, notAfterName],
+  ['attribute', /[A-Za-z][\w-]*(?==[{"])/y],
+  ['number', /\d[\d_]*(?:\.\d+)?/y],
+  [
+    'keyword',
+    words(`as async await break case catch class const continue default do else export extends
+      false finally for from function if import in let new null of return super switch this throw
+      true try typeof undefined var void while`),
+    notAfterDot,
+  ],
+  ['type', /[A-Z]\w*/y],
+  ['function', /[a-z_$][\w$]*(?=\()/y],
+  ['plain', /[\w$]+/y],
+];
+
+const JAVA = [
+  ['comment', /\/\/.*|\/\*[\s\S]*?\*\//y],
+  ['string', /"(?:\\.|[^"\\\n])*"/y],
+  ['attribute', /@[A-Za-z]\w*/y],
+  ['number', /\d[\d_]*(?:\.\d+)?/y],
+  [
+    'keyword',
+    words(`boolean class extends false final if implements import int interface new null package
+      private public record return static this throws true var void`),
+    notAfterDot,
+  ],
+  ['type', /[A-Z]\w*/y],
+  ['function', /[a-z_]\w*(?=\()/y],
+  ['plain', /[\w$]+/y],
+];
+
+const BASH = [
+  ['comment', /#.*/y, startsWord],
+  ['string', /'[^'\n]*'|"(?:\\.|[^"\\\n])*"/y],
+  ['attribute', /--?[A-Za-z][\w-]*/y, startsWord],
+  ['keyword', /(?:git|gh|npm|npx|node|cd|mkdir|echo|export)(?=\s|$)/my, startsWord],
+  ['plain', /[^\s"'#]+/y],
+];
+
+const YAML = [
+  ['comment', /(?:#|\/\/).*/y, startsWord],
+  ['string', /'[^'\n]*'|"[^"\n]*"/y],
+  ['type', /\$\{\{.*?\}\}/y],
+  ['attribute', /[\w.-]+(?=:(?:\s|$)|=)/my],
+  ['keyword', /(?:true|false)(?![\w-])/y],
+  ['plain', /[^\s"'{},[\]]+/y],
+];
+
+const CSS = [
+  ['comment', /\/\*[\s\S]*?\*\//y],
+  ['string', /"[^"\n]*"/y],
+  ['keyword', /@[\w-]+/y],
+  ['type', /[.#][A-Za-z][\w-]*(?=[^;{}]*\{)/y],
+  ['number', /#[\da-fA-F]{3,8}(?!\w)|\d+(?:\.\d+)?(?:px|rem|em|%|ch|vh|vw)?/y],
+  ['attribute', /[a-z-]+(?=\s*:)/y],
+  ['plain', /[\w-]+/y],
+];
+
+const HTML = [
+  ['comment', /<!--[\s\S]*?-->/y],
+  ['tag', /<\/?[A-Za-z][\w-]*|\/?>/y],
+  ['attribute', /[A-Za-z-]+(?==)/y],
+  ['string', /"[^"\n]*"/y, (before) => before === '='],
+  ['plain', /[^\s<>="]+/y],
+];
+
+const LANGUAGES = {
+  swift: SWIFT,
+  js: JSX,
+  jsx: JSX,
+  java: JAVA,
+  bash: BASH,
+  yaml: YAML,
+  css: CSS,
+  html: HTML,
+};
+
+function readPiece(code, position, rules) {
+  const before = code[position - 1] ?? '';
+  for (const [type, pattern, fits] of rules) {
+    if (fits && !fits(before)) continue;
+    pattern.lastIndex = position;
+    const text = pattern.exec(code)?.[0];
+    if (text) return { type, text };
+  }
+  return { type: 'plain', text: code[position] };
+}
+
+function tokenize(code, language) {
+  // Styles inside an HTML page follow the CSS rules. The groups in the pattern keep
+  // the tags, so every fourth part, starting with the third, is CSS.
+  if (language === 'html') {
+    return code
+      .split(/(<style>)([\s\S]*?)(<\/style>)/)
+      .flatMap((part, i) => tokenizeWith(part, i % 4 === 2 ? CSS : HTML));
+  }
+  return tokenizeWith(code, LANGUAGES[language] ?? BASH);
+}
+
+function tokenizeWith(code, rules) {
+  const tokens = [];
+  let position = 0;
+  while (position < code.length) {
+    const token = readPiece(code, position, rules);
+    const previous = tokens.at(-1);
+    if (previous?.type === token.type) previous.text += token.text;
+    else tokens.push(token);
+    position += token.text.length;
+  }
+  return tokens;
+}
+
+// Returns a list of lines. Each line is a list of { type, text }.
+export function highlight(code, language) {
+  const lines = [[]];
+  for (const { type, text } of tokenize(code, language)) {
+    text.split('\n').forEach((part, i) => {
+      if (i > 0) lines.push([]);
+      if (part) lines.at(-1).push({ type, text: part });
+    });
+  }
+  return lines;
+}

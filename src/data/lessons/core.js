@@ -1,124 +1,11 @@
-import {
-  Smartphone,
-  Globe,
-  Server,
-  GitBranch,
-  Terminal,
-} from 'lucide-react';
-
-// ============================================================
-// CURRICULUM DATA: BEGINNER -> INTERMEDIATE -> ADVANCED -> PRO
-// ============================================================
-
-export const TIERS = ['Beginner', 'Intermediate', 'Advanced', 'Pro'];
-
-export const TIER_COLORS = {
-  Beginner: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-  Intermediate: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
-  Advanced: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  Pro: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-};
-
-export const TRACKS = [
-  {
-    id: 'swiftui',
-    name: 'SwiftUI',
-    subtitle: 'Swift 6 • Declarative UI',
-    icon: Smartphone,
-    color: 'from-orange-500 to-rose-500',
-    badge: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
-    description: 'Build native Apple apps from basic Views and State to Swift 6 strict concurrency and Metal shaders.',
-    primer: {
-      headline: 'How SwiftUI Thinks About UI',
-      summary: 'SwiftUI is a declarative, value-type UI framework: your View structs are lightweight descriptions of UI as a function of state. When state changes, SwiftUI diffs the view tree and updates only the minimal pixels needed.',
-      pillars: [
-        'Views are cheap structs, not long-lived UIView objects.',
-        'State is the single source of truth (@State, @Binding, @Observable).',
-        'Swift 6 strict concurrency enforces thread-safe UI updates at compile time.',
-      ],
-    },
-  },
-  {
-    id: 'nextjs',
-    name: 'Next.js',
-    subtitle: 'Next.js 16 • App Router',
-    icon: Globe,
-    color: 'from-slate-800 to-slate-600',
-    badge: 'bg-slate-500/10 text-slate-700 dark:text-slate-300',
-    description: 'Master React Server Components, caching semantics, streaming SSR, middleware, and edge deployment.',
-    primer: {
-      headline: 'How Next.js App Router Works',
-      summary: 'The App Router is server-first by default. Components render on the server with direct access to databases and secrets, streaming HTML and minimal JavaScript to the browser while reserving "use client" for interactive leaves.',
-      pillars: [
-        'Server Components ship zero component JS to the browser.',
-        'Suspense boundaries stream slow data without blocking the page shell.',
-        'Explicit cache tags & PPR combine CDN speed with live personalization.',
-      ],
-    },
-  },
-  {
-    id: 'springboot',
-    name: 'Spring Boot',
-    subtitle: 'Spring Boot 4 • Java 25',
-    icon: Server,
-    color: 'from-emerald-600 to-teal-500',
-    badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-    description: 'Architect production JVM backends with Dependency Injection, Virtual Threads, JPA, and observability.',
-    primer: {
-      headline: 'Spring Boot Core Architecture',
-      summary: 'Spring Boot wires your application via Inversion of Control (IoC): Spring manages bean lifecycles and injects dependencies automatically, letting you focus on clean domain logic, safe persistence, and resilient HTTP APIs.',
-      pillars: [
-        'Constructor injection keeps beans immutable and trivially unit-testable.',
-        'Spring Data JPA + @Transactional guard relational consistency.',
-        'Virtual Threads & Actuator make blocking JVM APIs cloud-native at scale.',
-      ],
-    },
-  },
-  {
-    id: 'github',
-    name: 'GitHub',
-    subtitle: 'Git Internals • CI/CD',
-    icon: GitBranch,
-    color: 'from-violet-600 to-indigo-600',
-    badge: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
-    description: 'Go from daily commits and PRs to interactive rebasing, bisect, reusable Actions workflows, and OIDC.',
-    primer: {
-      headline: 'Git & GitHub Engineering Workflow',
-      summary: 'Git stores your repository as a content-addressed directed acyclic graph (DAG) of immutable snapshots. GitHub layers pull requests, rulesets, and automated Actions pipelines on top so teams ship safely and continuously.',
-      pillars: [
-        'Branches are cheap movable pointers to commits—never rewrite shared main.',
-        'Clean history (rebase, bisect, conventional commits) speeds up debugging.',
-        'GitHub Actions + OIDC automate testing and secretless cloud deploys.',
-      ],
-    },
-  },
-  {
-    id: 'nodejs',
-    name: 'Node.js',
-    subtitle: 'Node.js 26 LTS • Runtime',
-    icon: Terminal,
-    color: 'from-lime-600 to-green-600',
-    badge: 'bg-lime-500/10 text-lime-700 dark:text-lime-400',
-    description: 'Understand the event loop, streams, native TypeScript execution, Worker Threads, and zero-downtime scaling.',
-    primer: {
-      headline: 'The Node.js Event-Driven Runtime',
-      summary: 'Node.js runs JavaScript on a single-threaded V8 event loop backed by libuv for non-blocking I/O. Because thousands of connections share one thread, keeping the event loop unblocked and managing memory/backpressure is everything.',
-      pillars: [
-        'Non-blocking async I/O (Promises, streams) scales high concurrency cheaply.',
-        'Microtasks drain before timers—knowing loop phases prevents subtle bugs.',
-        'Offload CPU-heavy work to Worker Threads and bound memory in production.',
-      ],
-    },
-  },
-];
-
-export const LESSONS = [
+// The original 40 lessons. Next.js entries are updated for version 16.
+export const CORE_LESSONS = [
   // -------------------- SWIFTUI --------------------
   {
     id: 'sw-1',
     trackId: 'swiftui',
     tier: 'Beginner',
-    title: 'Declarative Views & Stacks',
+    title: 'Views, stacks and modifiers',
     duration: '6 min',
     summary: 'Compose UI declaratively using VStack, HStack, ZStack, and chained modifiers.',
     theory: {
@@ -158,7 +45,7 @@ export const LESSONS = [
     id: 'sw-2',
     trackId: 'swiftui',
     tier: 'Beginner',
-    title: 'State & Two-Way Bindings',
+    title: 'State and bindings',
     duration: '7 min',
     summary: 'Drive reactive UI updates with @State for local value types and @Binding for child views.',
     theory: {
@@ -199,7 +86,7 @@ struct StepperButton: View {
     id: 'sw-3',
     trackId: 'swiftui',
     tier: 'Intermediate',
-    title: 'Modern @Observable Macro',
+    title: 'Shared data with @Observable',
     duration: '9 min',
     summary: 'Replace ObservableObject and @Published boilerplate with Swift’s fine-grained @Observable macro.',
     theory: {
@@ -242,7 +129,7 @@ struct CartBadge: View {
     id: 'sw-4',
     trackId: 'swiftui',
     tier: 'Intermediate',
-    title: 'NavigationStack & Type-Safe Routing',
+    title: 'Navigation with NavigationStack',
     duration: '8 min',
     summary: 'Manage deep links and multi-screen flows programmatically with NavigationPath.',
     theory: {
@@ -285,7 +172,7 @@ struct RootNav: View {
     id: 'sw-5',
     trackId: 'swiftui',
     tier: 'Advanced',
-    title: 'Structured Concurrency & .task',
+    title: 'Loading data with .task',
     duration: '10 min',
     summary: 'Tie async/await network calls cleanly to view lifecycles with automatic cancellation.',
     theory: {
@@ -327,7 +214,7 @@ struct RootNav: View {
     id: 'sw-6',
     trackId: 'swiftui',
     tier: 'Advanced',
-    title: 'Custom Layout Protocol & Geometry',
+    title: 'Custom layouts',
     duration: '11 min',
     summary: 'Build flow layouts and radial menus without GeometryReader jitter using the Layout protocol.',
     theory: {
@@ -370,7 +257,7 @@ struct RootNav: View {
     id: 'sw-7',
     trackId: 'swiftui',
     tier: 'Pro',
-    title: 'Swift 6 Strict Concurrency & @MainActor',
+    title: 'Swift 6 concurrency and @MainActor',
     duration: '12 min',
     summary: 'Eliminate data races at compile time with Sendable types, actors, and MainActor isolation.',
     theory: {
@@ -405,8 +292,8 @@ final class AvatarModel {
       question: 'What does conforming a struct to Sendable guarantee in Swift 6?',
       options: [
         'It can be safely passed across concurrency domains without data races',
-        'It is automatically persisted to iCloud',
-        'It always executes on the main thread',
+        'It is automatically copied to every device that uses iCloud',
+        'It always runs its methods on the main thread',
       ],
       answer: 0,
     },
@@ -415,7 +302,7 @@ final class AvatarModel {
     id: 'sw-8',
     trackId: 'swiftui',
     tier: 'Pro',
-    title: 'Render Performance & Instruments Profiling',
+    title: 'Performance and Instruments',
     duration: '12 min',
     summary: 'Diagnose excessive view invalidations using Self._printChanges() and the SwiftUI Instrument.',
     theory: {
@@ -432,7 +319,7 @@ final class AvatarModel {
   let title: String
   let score: Int
 
-  static func == (lhs: Self, rhs: Self) -> Bool {
+  nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.title == rhs.title && lhs.score == rhs.score
   }
 
@@ -458,7 +345,7 @@ final class AvatarModel {
     id: 'nx-1',
     trackId: 'nextjs',
     tier: 'Beginner',
-    title: 'App Router & File-System Routing',
+    title: 'Pages, layouts and routes',
     duration: '6 min',
     summary: 'Map folders to URL segments using page.tsx, layout.tsx, and dynamic [slug] routes.',
     theory: {
@@ -494,7 +381,7 @@ export default async function DocPage({
     id: 'nx-2',
     trackId: 'nextjs',
     tier: 'Beginner',
-    title: 'Server vs. Client Components',
+    title: 'Server and Client Components',
     duration: '7 min',
     summary: 'Keep heavy data fetching and secrets on the server; add "use client" only at interactive leaves.',
     theory: {
@@ -529,14 +416,14 @@ export function LikeButton({ initial }: { initial: number }) {
     id: 'nx-3',
     trackId: 'nextjs',
     tier: 'Intermediate',
-    title: 'Server Actions & Mutations',
+    title: 'Saving data with Server Actions',
     duration: '8 min',
     summary: 'Handle form submissions and mutations securely without writing boilerplate REST API routes.',
     theory: {
       overview: 'Server Actions are async server functions marked with `"use server"` that can be invoked directly from `<form action={...}>` or Client Component event handlers. Under the hood, Next.js generates a secure POST endpoint and integrates seamlessly with cache revalidation.',
       keyPoints: [
         'Treat every Server Action like a public API endpoint—always authenticate the user and validate payloads.',
-        'Call `revalidatePath()` or `revalidateTag()` after mutating data so the UI reflects fresh server state.',
+        'Call `revalidatePath()` or `updateTag()` after mutating data so the UI reflects fresh server state.',
         'Works with progressive enhancement: standard HTML forms submit even before client JS finishes hydrating.',
       ],
       whenToUse: 'Use Server Actions for form submissions, CRUD mutations, and authenticated user actions.',
@@ -566,7 +453,7 @@ export async function createNote(formData: FormData) {
     id: 'nx-4',
     trackId: 'nextjs',
     tier: 'Intermediate',
-    title: 'Streaming SSR with Suspense',
+    title: 'Streaming with Suspense',
     duration: '8 min',
     summary: 'Stream fast shell UI immediately while slower data queries resolve independently.',
     theory: {
@@ -596,8 +483,8 @@ export default function DashboardPage() {
       question: 'What is the main benefit of wrapping an async Server Component in <Suspense>?',
       options: [
         'The page shell streams immediately instead of waiting for the slowest query',
-        'It converts the component into a static PNG',
-        'It automatically caches responses forever',
+        'The component is rendered in the browser instead of on the server',
+        'The result is cached, so the slow query runs only once',
       ],
       answer: 0,
     },
@@ -606,35 +493,42 @@ export default function DashboardPage() {
     id: 'nx-5',
     trackId: 'nextjs',
     tier: 'Advanced',
-    title: 'Explicit Caching & Tag Revalidation',
+    title: 'Caching with "use cache" and tags',
     duration: '10 min',
-    summary: 'Control cache lifetimes explicitly with cache tags and invalidate surgically on mutations.',
+    summary: 'Decide what is cached, for how long, and how to refresh it after a change.',
     theory: {
-      overview: 'Caching makes apps fast, but stale data breaks user trust. Next.js supports tag-based cache invalidation: you attach semantic tags (like `products` or `user-42`) to cached fetches and surgically purge only those entries when a mutation occurs.',
+      overview: 'Caching makes apps fast, but stale data breaks user trust. In Next.js 16 with Cache Components, nothing is cached until you say so: put `"use cache"` at the top of an async function or component. `cacheLife` sets how long the result lives, and `cacheTag` gives it a label so you can refresh exactly that data after a change.',
       keyPoints: [
-        'Combine `tags` for event-driven invalidation with `revalidate` as a time-based safety net.',
-        'Calling `revalidateTag("products")` updates every page that depends on that tag without rebuilding the whole site.',
-        'Explicit opt-in caching avoids accidental stale reads on personalized routes.',
+        'Turn the model on with `cacheComponents: true` in `next.config.ts`. New projects with the recommended settings already have it.',
+        'In a Server Action, `updateTag("products")` expires the data at once, so people see their own change on the next load.',
+        '`revalidateTag("products", "max")` serves the old version while a new one is made in the background. The second argument is required in version 16.',
+        'Function arguments become part of the cache key. Pass a user id in as an argument instead of reading cookies inside a cached function.',
       ],
-      whenToUse: 'Use tag-based caching for catalogs, CMS content, and shared reference data that updates on admin mutations.',
+      whenToUse: 'Cache catalogues, articles and shared reference data. Leave live stock and personal data uncached.',
     },
-    insight: 'Use revalidateTag("products") after an update to purge only affected entries without wiping the whole site cache.',
-    code: `import { revalidateTag } from 'next/cache';
+    insight: 'Older tutorials use `fetch(url, { next: { tags, revalidate } })`. You will still see it in existing projects, but with Cache Components those options become `cacheTag` and `cacheLife`.',
+    code: `// app/lib/products.ts
+import { cacheLife, cacheTag } from 'next/cache';
 
 export async function getProducts() {
-  const res = await fetch('https://api.example.com/products', {
-    next: { tags: ['products'], revalidate: 300 },
-  });
+  'use cache';
+  cacheLife('hours');
+  cacheTag('products');
+  const res = await fetch('https://api.example.com/products');
   return res.json();
 }
 
-export async function updateProductPrice() {
-  // Update DB...
-  revalidateTag('products');
+// app/actions.ts
+'use server';
+import { updateTag } from 'next/cache';
+
+export async function changePrice(id: string, price: number) {
+  // check permissions, then update the database
+  updateTag('products');
 }`,
     check: {
-      question: 'Which function invalidates only fetch requests associated with a specific cache label?',
-      options: ['revalidateTag()', 'resetCache()', 'router.back()'],
+      question: 'Someone saves a new price in a Server Action and must see it straight away. Which call do you use?',
+      options: ["updateTag('products')", "cacheLife('products')", 'router.back()'],
       answer: 0,
     },
   },
@@ -642,25 +536,27 @@ export async function updateProductPrice() {
     id: 'nx-6',
     trackId: 'nextjs',
     tier: 'Advanced',
-    title: 'Middleware & Request Interception',
+    title: 'Proxy: run code before a request',
     duration: '9 min',
-    summary: 'Protect routes, rewrite headers, and handle locale redirects before rendering begins.',
+    summary: 'Redirect, rewrite and set headers before a page renders. This file was called middleware before Next.js 16.',
     theory: {
-      overview: 'Middleware runs at the edge before a request hits the cache or route handler. It lets you inspect cookies, headers, and geo-location to redirect unauthenticated users, rewrite A/B test variants, or attach security headers with minimal latency.',
+      overview: 'A `proxy.ts` file in the root of your project runs before a request reaches a page. It can look at cookies and headers and then redirect, rewrite the address or add response headers. Until version 15 the file was called `middleware.ts`, and you will still see that name in many projects.',
       keyPoints: [
-        'Always configure a `matcher` so middleware skips `_next/static`, images, and favicons.',
-        'Keep middleware fast and stateless—perform full DB session checks inside Server Components or API routes.',
-        'Return `NextResponse.next()`, `.redirect()`, or `.rewrite()` to control request routing.',
+        'Set a `matcher` so that the proxy skips static files and images.',
+        'Keep it quick. Check that a session cookie exists here, and check the real permission where you read the data.',
+        'Return `NextResponse.next()`, `.redirect()` or `.rewrite()` to decide what happens next.',
+        'To update an old project, rename the file to `proxy.ts` and the function to `proxy`. An official codemod does it for you.',
       ],
-      whenToUse: 'Use middleware for auth redirects, locale routing, feature-flag rewrites, and response security headers.',
+      whenToUse: 'Use it for quick login redirects, language routing and security headers.',
     },
-    insight: 'Keep middleware lightweight—avoid heavy database calls there and use matcher rules so static assets are skipped.',
-    code: `import { NextResponse } from 'next/server';
+    insight: 'A proxy is not a security wall on its own. Always check who the user is again in the Server Action or function that touches the data.',
+    code: `// proxy.ts
+import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(req: NextRequest) {
-  const token = req.cookies.get('session')?.value;
-  if (!token && req.nextUrl.pathname.startsWith('/dashboard')) {
+export function proxy(req: NextRequest) {
+  const session = req.cookies.get('session')?.value;
+  if (!session) {
     return NextResponse.redirect(new URL('/login', req.url));
   }
   return NextResponse.next();
@@ -668,11 +564,11 @@ export function middleware(req: NextRequest) {
 
 export const config = { matcher: ['/dashboard/:path*'] };`,
     check: {
-      question: 'Why should middleware define a `matcher` config?',
+      question: 'Why should proxy.ts define a `matcher`?',
       options: [
-        'To avoid running middleware unnecessarily on static assets and images',
-        'To enable React hooks inside middleware',
-        'To disable HTTPS redirects',
+        'So it does not run for images and other static files',
+        'So it can use React hooks',
+        'So HTTPS redirects are turned off',
       ],
       answer: 0,
     },
@@ -681,7 +577,7 @@ export const config = { matcher: ['/dashboard/:path*'] };`,
     id: 'nx-7',
     trackId: 'nextjs',
     tier: 'Pro',
-    title: 'Partial Prerendering (PPR) Architecture',
+    title: 'Partial Prerendering',
     duration: '12 min',
     summary: 'Serve a static CDN shell at edge speed while streaming personalized dynamic holes.',
     theory: {
@@ -691,10 +587,12 @@ export const config = { matcher: ['/dashboard/:path*'] };`,
         'Dynamic islands (cart count, live inventory, user greeting) stream seamlessly into their Suspense fallbacks.',
         'Eliminates the "all-or-nothing" dynamic opt-out caused by reading cookies or headers in one small widget.',
       ],
-      whenToUse: 'Adopt PPR for e-commerce product pages, marketing pages with user navbars, and content portals.',
+      whenToUse: 'Use it for product pages, marketing pages with a user menu, and content sites. In Next.js 16 you turn it on with `cacheComponents: true`.',
     },
     insight: 'Combining a static shell with dynamic Suspense islands gives you static-site TTFB with full per-request personalization.',
-    code: `export default function ProductPage({ id }: { id: string }) {
+    code: `import { Suspense } from 'react';
+
+export default function ProductPage({ id }: { id: string }) {
   return (
     <div className="grid gap-6">
       {/* Static shell prerendered at build time */}
@@ -721,7 +619,7 @@ export const config = { matcher: ['/dashboard/:path*'] };`,
     id: 'nx-8',
     trackId: 'nextjs',
     tier: 'Pro',
-    title: 'Observability & OpenTelemetry Tracing',
+    title: 'Tracing with OpenTelemetry',
     duration: '11 min',
     summary: 'Instrument server renders, route handlers, and Server Actions via instrumentation.ts.',
     theory: {
@@ -745,7 +643,7 @@ export async function register() {
     capstone: 'Add OpenTelemetry spans around slow Server Actions and export p95 latency metrics to Grafana/Tempo.',
     check: {
       question: 'Which file initializes OpenTelemetry once when the Next.js server boots?',
-      options: ['instrumentation.ts', 'middleware.ts', 'instrumentation.css'],
+      options: ['instrumentation.ts', 'proxy.ts', 'instrumentation.css'],
       answer: 0,
     },
   },
@@ -755,7 +653,7 @@ export async function register() {
     id: 'sb-1',
     trackId: 'springboot',
     tier: 'Beginner',
-    title: 'REST Controllers & Auto-Configuration',
+    title: 'REST controllers and auto-configuration',
     duration: '6 min',
     summary: 'Expose JSON HTTP endpoints in minutes using @RestController and starter dependencies.',
     theory: {
@@ -793,7 +691,7 @@ public class CourseController {
     id: 'sb-2',
     trackId: 'springboot',
     tier: 'Beginner',
-    title: 'Constructor Dependency Injection',
+    title: 'Constructor dependency injection',
     duration: '7 min',
     summary: 'Wire beans cleanly with constructor injection for immutability and easy unit testing.',
     theory: {
@@ -822,8 +720,8 @@ public class EnrollmentService {
       question: 'Why is constructor injection preferred over field @Autowired injection?',
       options: [
         'Allows final immutable fields and easier unit testing without Spring',
-        'It skips bean scanning entirely',
-        'It allows circular dependencies silently',
+        'It starts the application faster because scanning is skipped',
+        'It lets two classes depend on each other without an error',
       ],
       answer: 0,
     },
@@ -832,7 +730,7 @@ public class EnrollmentService {
     id: 'sb-3',
     trackId: 'springboot',
     tier: 'Intermediate',
-    title: 'Bean Validation & Global Error Handling',
+    title: 'Bean validation and global error handling',
     duration: '8 min',
     summary: 'Return clean RFC 9457 ProblemDetail JSON responses with @RestControllerAdvice.',
     theory: {
@@ -866,7 +764,7 @@ public class GlobalExceptionHandler {
     id: 'sb-4',
     trackId: 'springboot',
     tier: 'Intermediate',
-    title: 'Spring Data JPA & Transactions',
+    title: 'Spring Data JPA and transactions',
     duration: '9 min',
     summary: 'Query relational databases safely and manage atomic writes with @Transactional.',
     theory: {
@@ -900,7 +798,7 @@ public class OrderService {
     id: 'sb-5',
     trackId: 'springboot',
     tier: 'Advanced',
-    title: 'Fixing the JPA N+1 Query Problem',
+    title: 'Fixing the JPA N+1 query problem',
     duration: '10 min',
     summary: 'Eliminate hundreds of hidden SELECT queries using JOIN FETCH or @EntityGraph.',
     theory: {
@@ -922,8 +820,8 @@ public class OrderService {
       question: 'What causes the classic JPA N+1 query problem?',
       options: [
         'Loading N parent rows then firing 1 extra query per row for a lazy relation',
-        'Using UUIDs instead of integers',
-        'Enabling HikariCP connection pooling',
+        'Using UUIDs instead of integers as the primary keys of both tables',
+        'Opening one more connection than the connection pool allows',
       ],
       answer: 0,
     },
@@ -932,7 +830,7 @@ public class OrderService {
     id: 'sb-6',
     trackId: 'springboot',
     tier: 'Advanced',
-    title: 'Virtual Threads for High Concurrency',
+    title: 'Virtual threads for high concurrency',
     duration: '9 min',
     summary: 'Scale blocking I/O endpoints massively by enabling Java Virtual Threads in one property.',
     theory: {
@@ -964,7 +862,7 @@ server.tomcat.threads.max=200
     id: 'sb-7',
     trackId: 'springboot',
     tier: 'Pro',
-    title: 'Stateless Security with OAuth2 JWT',
+    title: 'Stateless security with OAuth2 and JWT',
     duration: '12 min',
     summary: 'Configure a stateless Spring Security filter chain validating JWT Bearer tokens.',
     theory: {
@@ -1003,7 +901,7 @@ SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
     id: 'sb-8',
     trackId: 'springboot',
     tier: 'Pro',
-    title: 'Actuator, Micrometer & Graceful Shutdown',
+    title: 'Actuator, Micrometer and graceful shutdown',
     duration: '11 min',
     summary: 'Prepare Spring Boot services for Kubernetes with health probes, metrics, and clean drains.',
     theory: {
@@ -1036,8 +934,8 @@ management:
       question: 'What does server.shutdown=graceful prevent during deployments?',
       options: [
         'Abruptly dropping in-flight requests while the app stops',
-        'Memory leaks in the JVM',
-        'Database schema migrations',
+        'Memory leaks that build up while the app is running',
+        'Database migrations that run before the app starts',
       ],
       answer: 0,
     },
@@ -1048,7 +946,7 @@ management:
     id: 'gh-1',
     trackId: 'github',
     tier: 'Beginner',
-    title: 'Feature Branch & Pull Request Flow',
+    title: 'Branches and pull requests',
     duration: '6 min',
     summary: 'Isolate every change on a short-lived branch, open a PR, and merge cleanly.',
     theory: {
@@ -1075,7 +973,7 @@ git push -u origin feat/quiz-timer`,
     id: 'gh-2',
     trackId: 'github',
     tier: 'Beginner',
-    title: 'Safe Undoing: Revert vs. Reset',
+    title: 'Undoing mistakes safely',
     duration: '7 min',
     summary: 'Know when to use git revert on shared branches versus git reset locally.',
     theory: {
@@ -1103,7 +1001,7 @@ git restore --staged index.html`,
     id: 'gh-3',
     trackId: 'github',
     tier: 'Intermediate',
-    title: 'Interactive Rebase & Clean History',
+    title: 'Clean history with interactive rebase',
     duration: '8 min',
     summary: 'Squash WIP commits and reword messages before opening a PR for review.',
     theory: {
@@ -1134,7 +1032,7 @@ git push --force-with-lease`,
     id: 'gh-4',
     trackId: 'github',
     tier: 'Intermediate',
-    title: 'CI Pipelines with GitHub Actions',
+    title: 'Automatic checks with GitHub Actions',
     duration: '9 min',
     summary: 'Automate linting, tests, and builds on every push and pull request.',
     theory: {
@@ -1153,9 +1051,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: 'npm' }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: 'npm' }
       - run: npm ci && npm run build`,
     check: {
       question: 'Why use `npm ci` instead of `npm install` inside CI pipelines?',
@@ -1171,7 +1069,7 @@ jobs:
     id: 'gh-5',
     trackId: 'github',
     tier: 'Advanced',
-    title: 'Binary Search Debugging with git bisect',
+    title: 'Finding bugs with git bisect',
     duration: '8 min',
     summary: 'Find the exact commit that introduced a regression in O(log n) steps.',
     theory: {
@@ -1200,7 +1098,7 @@ git bisect reset`,
     id: 'gh-6',
     trackId: 'github',
     tier: 'Advanced',
-    title: 'CODEOWNERS & Branch Rulesets',
+    title: 'Code owners and branch rules',
     duration: '8 min',
     summary: 'Require reviews from domain owners and block direct pushes to production branches.',
     theory: {
@@ -1227,7 +1125,7 @@ git bisect reset`,
     id: 'gh-7',
     trackId: 'github',
     tier: 'Pro',
-    title: 'Reusable Workflows & Matrix Builds',
+    title: 'Reusable workflows and matrix builds',
     duration: '11 min',
     summary: 'Eliminate duplicated YAML across microservices using workflow_call and matrix strategies.',
     theory: {
@@ -1247,11 +1145,13 @@ git bisect reset`,
 
 jobs:
   build:
-    runs-on: ubuntu-latest
     strategy:
       matrix: { os: [ubuntu-latest, macos-latest] }
+    runs-on: \${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '\${{ inputs.node-version }}' }
       - run: npm ci && npm test`,
     capstone: 'Extract duplicated CI files across 3 repositories into a single versioned reusable workflow with matrix testing.',
     check: {
@@ -1264,7 +1164,7 @@ jobs:
     id: 'gh-8',
     trackId: 'github',
     tier: 'Pro',
-    title: 'Secretless Cloud Deploys with OIDC',
+    title: 'Deploying without stored secrets',
     duration: '11 min',
     summary: 'Authenticate GitHub Actions to AWS/GCP/Azure with short-lived tokens—no stored secrets.',
     theory: {
@@ -1282,7 +1182,7 @@ jobs:
   contents: read
 
 steps:
-  - uses: aws-actions/configure-aws-credentials@v4
+  - uses: aws-actions/configure-aws-credentials@v6
     with:
       role-to-assume: arn:aws:iam::123456789012:role/gh-deploy
       aws-region: ap-southeast-2`,
@@ -1299,7 +1199,7 @@ steps:
     id: 'nd-1',
     trackId: 'nodejs',
     tier: 'Beginner',
-    title: 'ESM Modules & Built-in APIs',
+    title: 'ES modules and built-in APIs',
     duration: '6 min',
     summary: 'Use modern ES Modules, built-in fetch, and node: prefix imports with zero extra dependencies.',
     theory: {
@@ -1331,7 +1231,7 @@ console.log('Loaded app:', config.name);`,
     id: 'nd-2',
     trackId: 'nodejs',
     tier: 'Beginner',
-    title: 'Async/Await & Error Handling',
+    title: 'Async, await and error handling',
     duration: '7 min',
     summary: 'Run independent promises concurrently with Promise.all and handle failures cleanly.',
     theory: {
@@ -1361,7 +1261,7 @@ console.log('Loaded app:', config.name);`,
     id: 'nd-3',
     trackId: 'nodejs',
     tier: 'Intermediate',
-    title: 'Streams & Backpressure Handling',
+    title: 'Streams and backpressure',
     duration: '9 min',
     summary: 'Process multi-gigabyte files with constant memory using stream pipelines.',
     theory: {
@@ -1397,7 +1297,7 @@ await pipeline(
     id: 'nd-4',
     trackId: 'nodejs',
     tier: 'Intermediate',
-    title: 'Event Loop & Microtask Ordering',
+    title: 'The event loop and microtasks',
     duration: '8 min',
     summary: 'Predict execution order across synchronous code, Promise microtasks, and timers.',
     theory: {
@@ -1425,7 +1325,7 @@ console.log('2: sync');
     id: 'nd-5',
     trackId: 'nodejs',
     tier: 'Advanced',
-    title: 'Worker Threads for CPU-Bound Tasks',
+    title: 'Worker threads for heavy calculation',
     duration: '10 min',
     summary: 'Offload heavy hashing, parsing, or image math so the main event loop stays responsive.',
     theory: {
@@ -1461,7 +1361,7 @@ export function runHeavyJob(payload) {
     id: 'nd-6',
     trackId: 'nodejs',
     tier: 'Advanced',
-    title: 'Built-in Test Runner & Type Stripping',
+    title: 'The built-in test runner and TypeScript',
     duration: '8 min',
     summary: 'Run unit tests and TypeScript files directly using Node’s built-in tooling.',
     theory: {
@@ -1492,7 +1392,7 @@ test('adds XP correctly', () => {
     id: 'nd-7',
     trackId: 'nodejs',
     tier: 'Pro',
-    title: 'AbortController & Graceful Shutdown',
+    title: 'Time limits and graceful shutdown',
     duration: '11 min',
     summary: 'Propagate request timeouts cleanly and drain HTTP servers on SIGTERM.',
     theory: {
@@ -1520,8 +1420,8 @@ process.on('SIGTERM', () => {
       question: 'What does `AbortSignal.timeout(5000)` accomplish on a `fetch` call?',
       options: [
         'Automatically cancels the request if it takes longer than 5 seconds',
-        'Retries the request 5 times',
-        'Caches the response for 5 seconds',
+        'Waits 5 seconds before it sends the request to the server',
+        'Sends the same request again every 5 seconds until it works',
       ],
       answer: 0,
     },
@@ -1530,7 +1430,7 @@ process.on('SIGTERM', () => {
     id: 'nd-8',
     trackId: 'nodejs',
     tier: 'Pro',
-    title: 'Memory Leak Profiling & Heap Snapshots',
+    title: 'Memory leaks and heap snapshots',
     duration: '12 min',
     summary: 'Catch unbounded caches, forgotten listeners, and closure leaks in production.',
     theory: {
@@ -1566,91 +1466,3 @@ export function setCache(key, val) {
     },
   },
 ];
-
-// Generate 40 quiz questions directly aligned with all 40 lessons
-export const QUIZ_QUESTIONS = LESSONS.map((lesson, idx) => ({
-  id: `q-${lesson.id}`,
-  trackId: lesson.trackId,
-  tier: lesson.tier,
-  prompt: `[${lesson.title}] ${lesson.check.question}`,
-  options: lesson.check.options,
-  answer: lesson.check.answer,
-  explanation: lesson.insight,
-  order: idx,
-}));
-
-export const FLASHCARDS = [
-  { id: 'fc-1', trackId: 'swiftui', front: 'Why does @Observable cut SwiftUI redraws?', back: 'It tracks property access inside a view’s body and invalidates only views that read the mutated property.' },
-  { id: 'fc-2', trackId: 'swiftui', front: 'What does Sendable enforce in Swift 6?', back: 'Compile-time proof that a value can cross actor/concurrency boundaries without data races.' },
-  { id: 'fc-3', trackId: 'nextjs', front: 'Server vs. Client Component rule of thumb?', back: 'Keep fetching and secrets in Server Components; push "use client" down to small interactive leaves.' },
-  { id: 'fc-4', trackId: 'nextjs', front: 'What is Partial Prerendering (PPR)?', back: 'Serving a static CDN outer shell immediately while streaming dynamic Suspense holes per request.' },
-  { id: 'fc-5', trackId: 'springboot', front: 'How do you fix the JPA N+1 query problem?', back: 'Fetch associations eagerly for that query using @EntityGraph or JPQL JOIN FETCH.' },
-  { id: 'fc-6', trackId: 'springboot', front: 'One-line property to enable Virtual Threads?', back: 'spring.threads.virtual.enabled=true' },
-  { id: 'fc-7', trackId: 'github', front: 'Safe alternative to git push --force?', back: 'git push --force-with-lease — refuses to overwrite remote commits you have not fetched yet.' },
-  { id: 'fc-8', trackId: 'github', front: 'Why use OIDC in GitHub Actions?', back: 'Exchanges short-lived JWT tokens for cloud access instead of storing long-lived secret keys.' },
-  { id: 'fc-9', trackId: 'nodejs', front: 'Why use stream.pipeline() instead of .pipe()?', back: 'pipeline() forwards errors and destroys streams automatically, preventing leaked descriptors.' },
-  { id: 'fc-10', trackId: 'nodejs', front: 'What drains first: Promise.then() or setTimeout(0)?', back: 'Promise.then() microtasks always drain completely before the next timer callback runs.' },
-];
-
-export const CHEAT_SHEETS = {
-  swiftui: {
-    essentials: [
-      { label: 'Local Value State', code: '@State private var isOpen = false' },
-      { label: 'Two-Way Binding', code: 'Toggle("Alerts", isOn: $isOpen)' },
-      { label: 'Observable Store', code: '@Observable final class AppStore {}' },
-    ],
-    pro: [
-      { label: 'Cancelable Task', code: '.task(id: query) { await search(query) }' },
-      { label: 'Debug Redraws', code: 'let _ = Self._printChanges()' },
-      { label: 'Actor Isolation', code: 'actor Cache { private var map: [String: Data] = [:] }' },
-    ],
-  },
-  nextjs: {
-    essentials: [
-      { label: 'Client Boundary', code: "'use client';" },
-      { label: 'Server Action', code: "'use server'; export async function save() {}" },
-      { label: 'Tag Revalidation', code: "revalidateTag('products');" },
-    ],
-    pro: [
-      { label: 'Middleware Matcher', code: "export const config = { matcher: ['/admin/:path*'] };" },
-      { label: 'Streaming Boundary', code: '<Suspense fallback={<Skeleton />}><Data /></Suspense>' },
-      { label: 'OTel Startup Hook', code: '// instrumentation.ts -> export async function register() {}' },
-    ],
-  },
-  springboot: {
-    essentials: [
-      { label: 'REST Endpoint', code: '@RestController @RequestMapping("/api/v1")' },
-      { label: 'Read-Only Tx', code: '@Transactional(readOnly = true)' },
-      { label: 'Global Errors', code: '@RestControllerAdvice -> ProblemDetail' },
-    ],
-    pro: [
-      { label: 'Virtual Threads', code: 'spring.threads.virtual.enabled=true' },
-      { label: 'Avoid N+1', code: '@EntityGraph(attributePaths = "items")' },
-      { label: 'Graceful Shutdown', code: 'server.shutdown=graceful' },
-    ],
-  },
-  github: {
-    essentials: [
-      { label: 'Create Branch', code: 'git switch -c feat/my-feature' },
-      { label: 'Safe Shared Undo', code: 'git revert <commit-sha>' },
-      { label: 'CI Clean Install', code: 'npm ci && npm run build' },
-    ],
-    pro: [
-      { label: 'Safe Force Push', code: 'git push --force-with-lease' },
-      { label: 'Auto Bug Hunt', code: 'git bisect run npm test' },
-      { label: 'OIDC Permission', code: 'permissions: { id-token: write, contents: read }' },
-    ],
-  },
-  nodejs: {
-    essentials: [
-      { label: 'Async FS Import', code: "import { readFile } from 'node:fs/promises';" },
-      { label: 'Parallel Fetch', code: 'await Promise.all([reqA, reqB]);' },
-      { label: 'Built-in Tests', code: 'node --test' },
-    ],
-    pro: [
-      { label: 'Safe Streams', code: 'await pipeline(src, transform, dest);' },
-      { label: 'Fetch Timeout', code: 'fetch(url, { signal: AbortSignal.timeout(5000) })' },
-      { label: 'Inspect Heap', code: 'node --inspect server.js' },
-    ],
-  },
-};

@@ -5,6 +5,29 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DevStack Academy</title>
+    <meta
+      name="description"
+      content="Learn GitHub, React, Next.js, Swift and SwiftUI from zero to pro, with short lessons, coding practice, quizzes and exams."
+    />
+
+    <!-- Atkinson Hyperlegible keeps look-alike characters apart, such as 1, l and I or 0 and O. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap"
+    />
+
+    <script>
+      // Choose light or dark before the first paint, so that the page does not flash.
+      try {
+        const { theme } = JSON.parse(localStorage.getItem('devstack_academy_v2')) ?? {};
+        const deviceIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', theme ? theme === 'dark' : deviceIsDark);
+      } catch {
+        // The app sets the theme when it starts.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

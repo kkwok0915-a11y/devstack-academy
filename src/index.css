@@ -1,2 +1,360 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------- Design tokens ----------------
+   Colours are variables, so light and dark mode change in one place.
+   Every track is a line on the map with its own colour (--t-...).
+   Set --line on an element, and everything inside it uses that track's colour. */
+
+:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --panel: #f3f4f5;
+  --ink: #17191c;
+  --mute: #565d64;
+  --rule: #d5d9dd;
+  --good: #1c7237;
+  --good-soft: #e3f4e8;
+  --bad: #b02a1c;
+  --bad-soft: #fdeae7;
+  --focus: #0b6e99;
+
+  --t-github: #6a3fa8;
+  --t-react: #00729e;
+  --t-nextjs: #2a2f35;
+  --t-swift: #c43f0c;
+  --t-swiftui: #ad2067;
+  --t-springboot: #2c7a35;
+  --t-nodejs: #5e6d00;
+  --on-line: #ffffff;
+  --line: var(--ink);
+
+  /* Code is shown on dark in both modes. */
+  --code-ground: #1c2024;
+  --code-ink: #e8ebed;
+  --code-mute: #98a2ab;
+  --code-mark: #33404b;
+}
+
+/* Only on screens, so that a printed certificate is always dark ink on white paper. */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --ground: #181a1d;
+    --panel: #23272b;
+    --ink: #f2f4f5;
+    --mute: #abb3ba;
+    --rule: #3c4249;
+    --good: #7fd398;
+    --good-soft: #1d3325;
+    --bad: #ff9d90;
+    --bad-soft: #40211d;
+    --focus: #6cc6ea;
+
+    --t-github: #b899ec;
+    --t-react: #58c4ec;
+    --t-nextjs: #dfe3e6;
+    --t-swift: #ff9159;
+    --t-swiftui: #f486b8;
+    --t-springboot: #82cd8a;
+    --t-nodejs: #bccd4f;
+    --on-line: #17191c;
+
+    --code-ground: #101215;
+  }
+}
+
+@theme inline {
+  --font-sans: "Atkinson Hyperlegible Next", Inter, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-line: var(--line);
+  --color-on-line: var(--on-line);
+  --color-code-ground: var(--code-ground);
+  --color-code-ink: var(--code-ink);
+  --color-code-mute: var(--code-mute);
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Headings get the focus when a page opens, so that screen readers start there. */
+  h1:focus {
+    outline: none;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 2px solid transparent;
+    border-radius: 0.375rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .btn-main {
+    background: var(--line);
+    color: var(--on-line);
+  }
+  .btn-main:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--line) 86%, var(--ground));
+  }
+  .btn-quiet {
+    border-color: var(--rule);
+    background: var(--ground);
+    color: var(--ink);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  .field {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 2px solid var(--rule);
+    border-radius: 0.375rem;
+    background: var(--ground);
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+  }
+  .field:focus {
+    border-color: var(--focus);
+    outline: none;
+  }
+
+  .link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  /* An answer in a quiz or an exam */
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3rem;
+    border: 2px solid var(--rule);
+    border-radius: 0.375rem;
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+  }
+  .option-open:hover {
+    border-color: var(--ink);
+  }
+  .option-chosen {
+    border-color: var(--line);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .option-right {
+    border-color: var(--good);
+    background: var(--good-soft);
+  }
+  .option-wrong {
+    border-color: var(--bad);
+    background: var(--bad-soft);
+  }
+
+  /* ---------------- Code ---------------- */
+  .code {
+    overflow-x: auto;
+    background: var(--code-ground);
+    color: var(--code-ink);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    tab-size: 2;
+    white-space: pre;
+  }
+  .code-lines {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    padding-block: 0.875rem;
+    counter-reset: line;
+  }
+  .code-line {
+    display: block;
+    min-height: 1.65em;
+    padding-inline: 3.5em 1.25em;
+  }
+  .code-line::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 1.75em;
+    margin-left: -3em;
+    margin-right: 1.25em;
+    color: var(--code-mute);
+    text-align: right;
+    user-select: none;
+  }
+  .code-line-marked {
+    background: var(--code-mark);
+  }
+  /* Short snippets do not need line numbers */
+  .code-short .code-line {
+    padding-inline-start: 1.25em;
+  }
+  .code-short .code-line::before {
+    display: none;
+  }
+
+  .tok-comment { color: #98a2ab; }
+  .tok-string { color: #a9d99a; }
+  .tok-keyword { color: #ff9fb2; }
+  .tok-type { color: #8fd0f5; }
+  .tok-tag { color: #8fd0f5; }
+  .tok-attribute { color: #f3c77c; }
+  .tok-number { color: #f3c77c; }
+  .tok-function { color: #cdb8ff; }
+
+  /* The gap in a fill-in exercise */
+  .blank {
+    height: 1.6em;
+    border: 2px solid #8d97a0;
+    border-radius: 0.25rem;
+    background: #0b0d0f;
+    padding-inline: 0.35em;
+    color: #ffffff;
+    font: inherit;
+    line-height: 1;
+  }
+  .blank:focus {
+    border-color: #6cc6ea;
+    outline: none;
+  }
+  .blank-right {
+    border-color: #7fd398;
+    background: #14301d;
+  }
+  .blank-wrong {
+    border-color: #ff9d90;
+    background: #3b1814;
+  }
+
+  /* The editor is a see-through text box on top of highlighted code.
+     Both layers must use exactly the same spacing. */
+  .editor {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+  }
+  .editor > * {
+    grid-area: 1 / 1;
+  }
+  .editor textarea {
+    display: block;
+    width: 100%;
+    height: 100%;
+    resize: none;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    padding: 0.875rem 1.25em 0.875rem 3.5em;
+    color: transparent;
+    caret-color: #ffffff;
+    font: inherit;
+    line-height: inherit;
+    white-space: pre;
+  }
+  .editor textarea:focus {
+    outline: none;
+  }
+  .editor-frame:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* The next stop on the route map */
+  .next-stop {
+    animation: next-stop 2.4s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes next-stop {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+}

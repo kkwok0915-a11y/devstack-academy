@@ -1,16 +1,76 @@
-# React + Vite
+# DevStack Academy
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A website that takes a beginner to a professional level in **GitHub, React, Next.js, Swift and SwiftUI**. There are also optional tracks for Spring Boot and Node.js.
 
-Currently, two official plugins are available:
+Every lesson has four steps:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. **Read** the idea in plain words, with the mistake most people make.
+2. **Code**: study a working example, line by line. You can edit and run the HTML, CSS and JavaScript basics on the page.
+3. **Practise**: fill in missing code, use Git in a practice terminal, or write a function that is tested for you.
+4. **Quiz**: three questions, with the reason behind each answer.
 
-## React Compiler
+Each level ends with a timed checkpoint exam. Each track has a final exam with a certificate, and the five main tracks also have a project to build. Progress is saved in the browser, and you can back it up to a file.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run it
 
-## Expanding the Oxlint configuration
+You need [Node.js](https://nodejs.org) 22 or newer.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev
+```
+
+Open the address that appears in the terminal, usually http://localhost:5173.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the site and updates it while you edit |
+| `npm test` | Checks the lessons, quizzes, exams and saved progress |
+| `npm run lint` | Looks for common mistakes in the code |
+| `npm run build` | Creates the finished site in `dist` |
+
+## Find your way around
+
+```text
+src/
+  data/         Everything people read: tracks, lessons, quizzes, flashcards, projects
+    lessons/    One file per track, plus core.js with the original 40 lessons
+  pages/        One file per screen
+  components/   Parts that several screens share
+  lib/          Logic without a screen: progress, exams, code runner, highlighting
+  index.css     Colours, fonts and shared styles
+tests/          Automatic checks
+```
+
+## Add a lesson
+
+Add an object like this to a file in `src/data/lessons/`, for example at the end of `react.js`:
+
+```js
+{
+  id: 'rx-15', trackId: 'react', tier: 'Pro', minutes: 10,
+  title: 'Your title',
+  summary: 'One sentence about what people will learn.',
+  read: [
+    'An opening paragraph.',
+    { h: 'A heading', p: 'Text under the heading. Put `code` in backticks.' },
+  ],
+  code: `const example = true;`,
+  notes: [['const example', 'What this part of the code means.']],
+  keyPoints: ['Something to remember.'],
+  mistake: 'A common mistake, and how to avoid it.',
+  exercise: fill('What to do.', `const answer = ⟦42⟧;`, 'A hint.'),
+  questions: [
+    q('A question?', ['The right answer', 'A wrong one', 'Another wrong one'], 'The reason.'),
+    // two more
+  ],
+}
+```
+
+In `q()`, always write the right answer first. The site shuffles the options. Then run `npm test`, which tells you if something is missing.
+
+A lesson appears at the end of its track, in the order of the file. In the Next.js and GitHub tracks, set `order` to choose its position.
+
+## Built with
+
+React, Vite, Tailwind CSS and Lucide icons. The site runs completely in the browser and needs no server.
