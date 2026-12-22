@@ -20,7 +20,7 @@ const WIDE = {
       from: [40, 224],
       to: [184, 224],
       label: [30, 180],
-      title: [30, 208],
+      title: [30, 196],
     },
     react: {
       points: [[196, 224], [262, 92], [462, 92]],
@@ -41,14 +41,14 @@ const WIDE = {
       from: [280, 224],
       to: [447, 224],
       label: [271, 180],
-      title: [271, 712],
+      title: [271, 690],
     },
     swiftui: {
       points: [[462, 224], [690, 224]],
       from: [484, 224],
       to: [651, 224],
       label: [475, 180],
-      title: [271, 712],
+      title: [271, 690],
     },
     nodejs: {
       points: [[196, 224], [262, 356], [462, 356]],
@@ -69,7 +69,7 @@ const WIDE = {
       from: [760, 290],
       to: [948, 290],
       label: [751, 246],
-      title: [751, 1290],
+      title: [772, 1290],
     },
     senior: {
       points: [[1012, 190], [1283, 190]],
@@ -86,7 +86,7 @@ const WIDE = {
     { track: 'mobile', line: 'senior', points: [[962, 290], [1012, 190]] },
   ],
   ends: { web: [690, 92], ios: [690, 224], backend: [690, 356], senior: [1283, 190] },
-  examText: { web: 'above', ios: 'above', backend: 'below' },
+  examText: { web: 'above', ios: 'above', backend: 'right' },
 };
 
 const TALL = {
@@ -231,12 +231,11 @@ const NextDot = ({ position: [x, y] }) => (
   <circle cx={x} cy={y} r="8" fill="var(--ground)" stroke="var(--ink)" strokeWidth="4" />
 );
 
-// The exam at the end of a line. The text stands above the circle, below it or next to it.
+// The exam at the end of a line, with a text above the circle or next to it.
 function LastStop({ examId, name, text, position: [x, y], progress, side, onTheWay = true }) {
   const passed = Boolean(progress.exams[examId]?.passedOn);
   const place = {
     above: { x, y: y - 26, textAnchor: 'middle' },
-    below: { x, y: y + 38, textAnchor: 'middle' },
     end: { x: x + 14, y: y - 26, textAnchor: 'end' },
     right: { x: x + 20, y: y + 6, textAnchor: 'start' },
   }[side];
@@ -262,7 +261,7 @@ function NextStop({ lesson, layout }) {
   const letterWidth = 9.4;
   const [start, end] = shape.title;
   const lines = wrap(lesson.title, Math.floor((end - start) / letterWidth));
-  const width = Math.max(...lines.map((line) => line.length)) * letterWidth;
+  const width = Math.max(...['Next stop', ...lines].map((line) => line.length)) * letterWidth;
   const titleX = Math.max(start, Math.min(x - 12, end - width));
   return (
     <g pointerEvents="none">

@@ -178,7 +178,7 @@ class HistoryController {
   {
     id: 'mb-11', trackId: 'mobile', tier: 'Advanced', minutes: 13,
     title: 'Work without a connection',
-    summary: 'Let the screen read from the phone, and keep the phone and the server in step.',
+    summary: 'Make the app work offline: read from the phone, and sync with the server later.',
     read: [
       'A supermarket in a basement is the worst place for an app that needs a connection. And it is exactly where people use a shopping list. So turn the idea around. The app works with its own copy, and the network only keeps this copy up to date.',
       { h: 'The screen reads from the phone', p: 'The views show what is in the local database, for example in SwiftData. They never wait for the network. When something new arrives from the server, the app writes it into the local database, and the screen follows by itself.' },

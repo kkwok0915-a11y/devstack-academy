@@ -1173,7 +1173,7 @@ export function remember(key, value) {
       { h: 'Alive or ready?', p: 'The platform asks your server again and again how it is doing. `/health` should answer at once, without the database. It means "I am alive". A second address, such as `/ready`, can check the database. It means "send me requests". If you mix the two, a short problem with the database makes the platform restart all of your healthy servers.' },
       { h: 'Logs and settings', p: 'Write logs to the console, one line of JSON for each event. The platform collects them. Do not keep files in the container, because they are gone after the next release. Settings come from the environment, so that the same image runs in testing and in production.' },
     ],
-    insight: 'The first process in a container gets special treatment from Linux: it ignores `SIGTERM` unless the program handles it. That is one more reason for the graceful shutdown from the lesson before.',
+    insight: 'The first process in a container gets special treatment from Linux: it ignores `SIGTERM` unless the program handles it. That is one more reason to handle it yourself, as in the lesson "Time limits and graceful shutdown".',
     code: `FROM node:26-slim
 ENV NODE_ENV=production
 WORKDIR /app

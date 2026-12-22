@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   node:
+    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -42,6 +43,7 @@ jobs:
           done
           timeout 120 node --test --test-reporter=spec mobile.test.mjs 2>&1 | tail -n 400 || true
   docker-node:
+    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -65,6 +67,7 @@ jobs:
           psql -h localhost -U shop shop -c "CREATE TABLE t (x int)" -c "INSERT INTO t VALUES (1)"
           docker compose down 2>/dev/null; docker compose up -d 2>/dev/null; sleep 4; psql -h localhost -U shop shop -c "SELECT * FROM t"; docker compose logs | tail -5; docker compose down -v
   spring:
+    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 20
@@ -83,6 +86,7 @@ jobs:
       - run: |
           verify/spring/run.sh || true
   docker-spring:
+    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -93,6 +97,7 @@ jobs:
       - run: |
           verify/docker-spring/run.sh || true
   swift-linux:
+    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -102,6 +107,7 @@ jobs:
           node verify/swift/extract.mjs || true
           docker run --rm -v $PWD:/repo -w /repo swift:latest bash -c "verify/swift/debug.sh; verify/swift/linux.sh" || true
   swift-mac:
+    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
     strategy:
       fail-fast: false
       matrix: { os: [macos-26-intel, macos-15-intel] }
@@ -113,3 +119,21 @@ jobs:
       - uses: actions/checkout@v7
       - run: |
           if [ "${{ matrix.os }}" = macos-15-intel ]; then verify/swift/probe15.sh; else verify/swift/mac.sh; fi || true
+  site:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: |
+          npm ci 2>&1 | tail -2
+          npx oxlint || true
+          npx vite build
+          npm install --no-save playwright-core 2>&1 | tail -2
+          cd verify/site
+          for t in g1 g2 g4; do echo "##### $t"; timeout 600 node $t.mjs > /tmp/$t.txt 2>&1 || true; grep -v "^ok" /tmp/$t.txt | head -80; echo "ok lines: $(grep -c '^ok' /tmp/$t.txt)"; done
+          node s4.mjs; node s2.mjs; ls -la /tmp/shots | tail -40
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: /tmp/shots }

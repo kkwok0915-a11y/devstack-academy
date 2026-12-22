@@ -161,7 +161,7 @@ function Notes({ notes, onMark }) {
             key={snippet}
             onMouseEnter={() => onMark(snippet)}
             onMouseLeave={() => onMark(null)}
-            className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+            className="grid grid-cols-1 gap-x-6 gap-y-1 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
           >
             <dt className="font-mono text-[0.9375rem] font-semibold break-words">{snippet}</dt>
             <dd>

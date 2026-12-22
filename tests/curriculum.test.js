@@ -11,9 +11,14 @@ import {
   QUESTIONS,
   TIERS,
   TRACKS,
+  examById,
+  filesOf,
+  lessonById,
   lessonsOf,
 } from '../src/data/index.js';
+import { PARTIES } from '../src/data/parties.js';
 import { BLANK, acceptedAnswers, cleanCommand, isRightAnswer } from '../src/lib/answers.js';
+import { LANGUAGES, highlight } from '../src/lib/highlight.js';
 
 const withExercise = (type) => LESSONS.filter((lesson) => lesson.exercise?.type === type);
 
@@ -39,9 +44,36 @@ test('every lesson is complete', () => {
   for (const lesson of LESSONS) {
     assert.ok(lesson.title && lesson.summary && lesson.minutes > 0, lesson.id);
     assert.ok(lesson.read.length > 0 && lesson.keyPoints.length > 0, lesson.id);
-    for (const [snippet] of lesson.notes) {
-      assert.ok(lesson.code.includes(snippet), `${lesson.id}: "${snippet}" is not in the code`);
+  }
+});
+
+test('every code example has notes that fit, and a language with colours', () => {
+  for (const lesson of LESSONS) {
+    const files = filesOf(lesson);
+    const names = files.map((file) => file.name);
+    assert.equal(new Set(names).size, files.length, `${lesson.id}: two files with the same name`);
+    assert.ok(files.length === 1 || names.every(Boolean), `${lesson.id}: a file without a name`);
+
+    for (const { code, lang, notes } of files) {
+      assert.ok(notes.length > 0 && Object.hasOwn(LANGUAGES, lang), `${lesson.id}: ${lang}`);
+      for (const [snippet, meaning] of notes) {
+        assert.ok(code.includes(snippet), `${lesson.id}: "${snippet}" is not in the code`);
+        assert.ok(meaning, `${lesson.id}: ${snippet}`);
+      }
+      // Colouring the code must not lose a single character
+      const lines = highlight(code, lang).map((line) => line.map((piece) => piece.text).join(''));
+      assert.equal(lines.join('\n'), code, lesson.id);
     }
+  }
+});
+
+test('every diagram names known parties, and says what they send', () => {
+  for (const { id, flow } of LESSONS.filter((lesson) => lesson.flow)) {
+    const used = flow.steps.flatMap(([from, to]) => [from, to]);
+    assert.ok(flow.title && flow.steps.length >= 3, id);
+    for (const party of used) assert.ok(Object.hasOwn(PARTIES, party), `${id}: ${party}`);
+    for (const party of Object.keys(flow.names ?? {})) assert.ok(used.includes(party), `${id}: ${party}`);
+    for (const [, , message] of flow.steps) assert.ok(message, id);
   }
 });
 
@@ -98,11 +130,32 @@ test('every exam has enough questions', () => {
   }
 });
 
-test('paths, projects and cheat sheets belong to a track', () => {
+test('every track has a project, a cheat sheet and flashcards', () => {
+  const ids = TRACKS.map((track) => track.id).toSorted();
+  assert.deepEqual(Object.keys(PROJECTS).toSorted(), ids);
+  assert.deepEqual(Object.keys(CHEAT_SHEETS).toSorted(), ids);
+  assert.deepEqual([...new Set(FLASHCARDS.map((card) => card.trackId))].toSorted(), ids);
+
+  for (const id of ids) {
+    const { title, brief, steps, stretch } = PROJECTS[id];
+    assert.ok(title && brief && stretch && steps.length >= 5, id);
+    for (const { label, code, lang } of Object.values(CHEAT_SHEETS[id]).flat()) {
+      assert.ok(label && code && (!lang || Object.hasOwn(LANGUAGES, lang)), `${id}: ${label}`);
+    }
+  }
+});
+
+test('every path names real tracks, and prepares people with real lessons', () => {
   const ids = TRACKS.map((track) => track.id);
   for (const path of Object.values(PATHS)) {
-    for (const id of path.tracks) assert.ok(ids.includes(id), id);
+    const all = [...path.tracks, ...path.then];
+    assert.equal(new Set(all).size, all.length, path.id);
+    for (const id of all) assert.ok(ids.includes(id), id);
+    assert.equal(examById[path.exam].pathId, path.id);
   }
-  for (const id of Object.keys(PROJECTS)) assert.ok(ids.includes(id), id);
-  assert.deepEqual(Object.keys(CHEAT_SHEETS).toSorted(), ids.toSorted());
+  for (const track of TRACKS) {
+    for (const id of track.prepare ?? []) {
+      assert.ok(lessonById[id] && lessonById[id].trackId !== track.id, `${track.id}: ${id}`);
+    }
+  }
 });
