@@ -627,6 +627,7 @@ export function handleErrors(error, req, res, next) {
       {
         name: 'Spring Boot', lang: 'java',
         code: `@RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
 class ProblemHandler {
 
   @ExceptionHandler

@@ -401,7 +401,7 @@ class ListController {
       'A request can contain anything: an empty name, minus five bananas or a text with a million letters. Describe what is allowed, and let Spring refuse the rest. And when something goes wrong, every error should leave your server in the same format.',
       { h: 'Rules on the record', p: 'Put annotations such as `@NotBlank`, `@Size` and `@Min` on the fields of the request, and `@Valid` in front of the parameter. Spring checks the rules before it calls your method. For this, you need the starter `spring-boot-starter-validation`.' },
       { h: 'One class for all errors', p: 'A class with `@RestControllerAdvice` catches the exceptions of all controllers. It has one method for each kind of error, which chooses the status and the words. Your controllers stay free of `try` and `catch`.' },
-      { h: 'Problem details', p: '`ProblemDetail` is the standard format from RFC 9457. It has a `title`, a `status` and a `detail`, and you can add fields of your own. If you set `spring.mvc.problemdetails.enabled=true`, Spring uses the format for its own errors as well.' },
+      { h: 'Problem details', p: '`ProblemDetail` is the standard format from RFC 9457. It has a `title`, a `status` and a `detail`, and you can add fields of your own. If you set `spring.mvc.problemdetails.enabled=true`, Spring uses the format for its own errors as well. Your class then needs the `@Order` line. Without it, Spring answers a wrong input first, and your method never runs.' },
     ],
     code: `record NewItem(
     @NotBlank @Size(max = 100) String name,
@@ -423,6 +423,7 @@ class ItemController {
 }
 
 @RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
 class ErrorHandler {
 
   @ExceptionHandler
@@ -438,6 +439,7 @@ class ErrorHandler {
       ['@NotBlank @Size(max = 100)', 'Not empty, not only spaces, and at most 100 letters.'],
       ['@Valid @RequestBody NewItem input', 'Without `@Valid`, nobody looks at the rules.'],
       ['@RestControllerAdvice', 'Applies to all controllers.'],
+      ['@Order(Ordered.HIGHEST_PRECEDENCE)', 'Spring asks this class first, before its own error handler.'],
       ['problem.setProperty("fields"', 'A field of your own. The app can mark the wrong inputs with it.'],
     ],
     keyPoints: ['Rules stand on the record, and `@Valid` switches them on.', 'One class turns all exceptions into answers.', 'Every error has the same format.'],

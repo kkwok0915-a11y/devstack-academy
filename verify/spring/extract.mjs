@@ -14,6 +14,8 @@ import org.springframework.boot.*;
 import org.springframework.boot.autoconfigure.*;
 import org.springframework.boot.context.properties.*;
 import org.springframework.context.annotation.*;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.*;
 import org.springframework.stereotype.*;
 import org.springframework.web.bind.annotation.*;
@@ -96,7 +98,7 @@ lesson('basics', 'sb_a1', 'ItemControllerExerciseTest', TEST, exercise('sb-a1').
 put('basics/src/main/java/sb_a1/App.java', MAIN('sb_a1'));
 
 lesson('basics', 'sb_5', 'ShoppingListRepository', WEB + DATA, code('sb-5'));
-lesson('basics', 'sb_5x', 'OrderRepository', WEB + DATA, exercise('sb-5'));
+lesson('basics', 'sb_5x', 'OrderRepository', WEB.replace('import org.springframework.core.annotation.Order;\n', '') + DATA, exercise('sb-5'));
 
 const CLIENT = `${WEB}import org.springframework.resilience.annotation.*;
 import org.springframework.web.client.*;

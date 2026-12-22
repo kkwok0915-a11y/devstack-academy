@@ -90,5 +90,6 @@ jobs:
           cd verify/spring
           for m in basics; do
             echo "##### $m"; timeout 700 mvn -B -ntp -q -pl $m test > /tmp/$m.txt 2>&1; echo "exit $?"
-            grep -vE "^\s+at |^\s*$" /tmp/$m.txt | grep -E "ERROR|LESSON|Tests run|BUILD|raceful|FAIL|Caused|expected|Expect" | cut -c1-600 | head -250
+            grep -E "LESSON|Tests run|<<<|COMPILATION|\.java:\[|BUILD" /tmp/$m.txt | cut -c1-500 | head -120
+            echo "--- summary"; sed -n '/Results:/,$p' /tmp/$m.txt | cut -c1-700 | head -60
           done
