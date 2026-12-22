@@ -1,0 +1,17 @@
+spring:
+  datasource: { url: "jdbc:postgresql://localhost:5432/postgres", username: postgres, password: postgres }
+  jpa: { hibernate: { ddl-auto: none }, open-in-view: false }
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.example.com
+          audiences: shopping-api
+          jwk-set-uri: http://localhost:4020/.well-known/jwks.json
+  mvc:
+    problemdetails: { enabled: true }
+    apiversion:
+      default: "1"
+      use:
+        header: X-API-Version
+logging.structured.format.console: ecs

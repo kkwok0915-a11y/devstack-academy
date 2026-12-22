@@ -476,7 +476,7 @@ class ErrorHandler {
     title: 'Spring Data JPA and transactions',
     summary: 'Connect classes with tables, and save changes together or not at all.',
     read: [
-      'Most Spring Boot apps talk to the database through JPA. You describe a table with a class, and a library called Hibernate writes the SQL. Spring Data goes one step further. You write only an interface, and it creates the methods.',
+      'Most Spring Boot apps talk to the database through JPA. You describe a table with a class, and a library called Hibernate writes the SQL. Spring Data goes one step further. You write only an interface, and it creates the methods. Your project needs "Spring Data JPA" and "PostgreSQL Driver" from start.spring.io.',
       { h: 'Entities', p: 'A class with `@Entity` belongs to a table, and each object to a row. Hibernate needs a constructor without parameters, and it changes the fields later. That is why an entity is a normal class, and not a record.' },
       { h: 'Queries from names', p: 'Spring Data reads the name `findByListIdAndDoneFalseOrderByName`, and builds the right query. For anything longer, write your own text with `@Query`. A method name that fills a whole line helps nobody.' },
       { h: 'All or nothing', p: '`@Transactional` on a method of the service starts a transaction. If the method ends normally, everything is saved. If it throws a runtime exception, nothing is. While the transaction runs, Hibernate notices your changes. After `item.finish()`, you do not even have to call `save`.' },
@@ -609,7 +609,7 @@ class MemberService {
       'Your server runs in at least three places: on your computer, in tests and in production. The code is the same, but the settings differ. And the tables in each database have to keep up with the code.',
       { h: 'One file, several places', p: 'The file `application.yaml` holds the settings. `${DATABASE_URL:...}` takes the value from the environment, and uses the part after the colon if there is none. The settings below `on-profile: prod` count only when the server runs with the profile `prod`. A password never gets such a second value in this file.' },
       { h: 'Settings with a type', p: 'Collect your own settings in a record with `@ConfigurationProperties`. Spring fills it when the server starts. Add `@Validated` and rules such as `@Min(1)`. With a wrong value, the server then refuses to start, and you notice before your users do.' },
-      { h: 'Change the tables step by step', p: 'Flyway runs numbered SQL files when the server starts: `V1__create_items.sql`, then `V2__add_quantity.sql`, and so on. It keeps a list of what it has done, so each file runs exactly once in every database. Never change a file that has already run somewhere. Add a new one.' },
+      { h: 'Change the tables step by step', p: 'Flyway runs numbered SQL files when the server starts: `V1__create_items.sql`, then `V2__add_quantity.sql`, and so on. It keeps a list of what it has done, so each file runs exactly once in every database. Never change a file that has already run somewhere. Add a new one. On start.spring.io, choose "Flyway Migration".' },
       { h: 'Hibernate checks, Flyway changes', p: 'Hibernate can create tables from your classes. That is handy for a first experiment and dangerous later, because it can only guess what you meant. With `ddl-auto: validate`, it only checks that tables and classes fit together, and stops the server if they do not.' },
     ],
     files: [
@@ -717,7 +717,7 @@ logging:
     title: 'Test every layer',
     summary: 'Test rules without Spring, the web part without a database, and queries with a real one.',
     read: [
-      'Tests tell you within a minute whether a change has broken something. Spring Boot can start the whole application for a test, but that takes a while. So start only what the test needs.',
+      'Tests tell you within a minute whether a change has broken something. Spring Boot can start the whole application for a test, but that takes a while. So start only what the test needs. For the example with the database, add "Testcontainers" on start.spring.io.',
       { h: 'Rules: plain Java', p: 'Test a service without Spring. Create it with `new`, and pass in simple stand-ins, called mocks. Such a test takes a few milliseconds, so you can have hundreds of them. This is where constructor injection pays off.' },
       { h: 'Web: only the controller', p: '`@WebMvcTest(ItemController.class)` starts the web part only: addresses, JSON, checks of the input and security. `@MockitoBean` puts a stand-in where the service would be. Here you check status codes and JSON, and not the rules.' },
       { h: 'Database: a real one', p: '`@DataJpaTest` starts only the repositories. Testcontainers starts a real PostgreSQL in Docker for the test, and `@ServiceConnection` tells Spring where to find it. A database in memory would start faster. But it is a different database, and it accepts queries that PostgreSQL refuses.' },
@@ -894,7 +894,7 @@ class ItemControllerTest {
     summary: 'Ask a second server for data, and stay calm when it is slow or down.',
     read: [
       'Your server is rarely alone. It asks another one for prices, for a route or for a payment. One day that server will be slow, and on another day it will be down. Decide now what happens then.',
-      { h: 'Describe the other API', p: 'Write an interface with one method for each address, and Spring writes the code behind it. The interface reads like a list of what the other server can do. In a test, you replace it with a stand-in.' },
+      { h: 'Describe the other API', p: 'Write an interface with one method for each address, and Spring writes the code behind it. The interface reads like a list of what the other server can do. In a test, you replace it with a stand-in. The starter for this is `spring-boot-starter-restclient`.' },
       { h: 'Always set a time limit', p: 'Without a limit, a slow server makes your server slow as well. Every waiting request holds memory and a connection, until nothing works any more. Allow a short time to connect and a little more to answer. Two seconds is a long time for somebody who looks at a phone.' },
       { h: 'Try again, but with care', p: 'Many problems pass within a second. `@Retryable` calls the method again after a pause that grows each time. Do this only for calls that are safe to repeat, and only for problems that can pass. A 400 stays a 400, however often you ask.' },
       { h: 'Live without the answer', p: 'What does the user still get when the other server is down? A list without prices is better than an error page. Catch the exception where you can still do something useful, and write it into the log.' },
@@ -985,6 +985,7 @@ class OfferService {
         ],
       },
     ],
+    insight: 'Look at the whole time, and not only at one attempt. Three attempts of two seconds and the pauses between them add up to more than six seconds. For a screen that somebody is waiting for, choose shorter limits or fewer attempts.',
     keyPoints: ['Every call to another server needs a time limit.', 'Repeat only what is safe to repeat.', 'Decide what the user sees when the other server is down.'],
     mistake: 'Trying again on every level. The app tries three times, your server three times and the database driver three times. One tap then becomes 27 attempts, exactly when the system is already in trouble.',
     exercise: fill('Write a client for a service that suggests products.', `⟦@HttpExchange⟧("/suggestions")
@@ -1186,7 +1187,7 @@ class SendWelcome {
     summary: 'Let Spring Security check the token of every request.',
     read: [
       'Your API has to know who is asking. Spring Security stands in front of all controllers and checks every request. Apps and other servers send a token in the header `Authorization`. The service where the person has signed in has created and signed it.',
-      { h: 'Where the keys come from', p: 'You only set the address of the sign-in service, as `issuer-uri`. Spring finds the public keys there. With them, it checks the signature, the issuer and the expiry of each token. With `audiences`, you also make sure that the token was made for your API, and not for another one.' },
+      { h: 'Where the keys come from', p: 'Add the starter `spring-boot-starter-security-oauth2-resource-server`, and set the address of the sign-in service as `issuer-uri`. Spring finds the public keys there. With them, it checks the signature, the issuer and the expiry of each token. With `audiences`, you also make sure that the token was made for your API, and not for another one.' },
       { h: 'No memory between requests', p: 'With `STATELESS`, the server stores no session. Every request brings everything that is needed to check it. So any of your servers can answer the next request, and a restart signs nobody out.' },
       { h: 'Why csrf is switched off', p: 'The protection against CSRF is made for cookies, because a browser sends them by itself, even when another website starts the request. An app puts its token into the header on purpose. If your website signs people in with cookies, leave this protection on.' },
       { h: 'Closed by default', p: 'List the few addresses that everybody may open, and end with `anyRequest().authenticated()`. A new address is then closed until you decide otherwise.' },
@@ -1204,7 +1205,7 @@ class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(rules -> rules
-            .requestMatchers("/actuator/health/**").permitAll()
+            .requestMatchers("/livez", "/readyz").permitAll()
             .requestMatchers("/admin/**").hasAuthority("SCOPE_admin")
             .anyRequest().authenticated())
         .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
@@ -1214,6 +1215,7 @@ class SecurityConfig {
     notes: [
       ['csrf.disable()', 'Fine here, because the sign-in does not use browser cookies.'],
       ['SessionCreationPolicy.STATELESS', 'The server stores no session.'],
+      ['requestMatchers("/livez", "/readyz")', 'Your hosting platform asks here how the server is doing, and it has no token. You add these addresses in the lesson on health and metrics.'],
       ['.hasAuthority("SCOPE_admin")', 'The permission `admin` has to be in the token. Spring puts `SCOPE_` in front of it.'],
       ['.anyRequest().authenticated()', 'Everything that is not listed above needs a valid token.'],
     ],
@@ -1331,10 +1333,10 @@ class MethodSecurityConfig {}`, 'A parameter of the method starts with #, and a 
     summary: 'Let your app say how it is doing, and stop without cutting anybody off.',
     read: [
       'In production, nobody sits in front of your server. So it has to tell others how it is doing, and it has to stop politely. Spring Boot Actuator adds a few addresses for this, and the rest is a matter of settings.',
-      { h: 'Alive and ready', p: 'The platform asks two questions. Liveness: does the app still work, or does it need a restart? Readiness: may it get requests now? Do not mix them. If the database is down, the app is not ready. But a restart would not help, so it should still count as alive.' },
+      { h: 'Alive and ready', p: 'The platform asks two questions. Liveness: does the app still work, or does it need a restart? Readiness: may it get requests now? Do not mix them. If the database is down, a restart does not help, so the app still counts as alive. But it is not ready. For readiness, Spring Boot looks only at the app itself, until you add `db` as in the example.' },
       { h: 'Numbers over time', p: 'Actuator counts requests, errors, memory and connections. If you add the library `micrometer-registry-prometheus`, they appear at `/actuator/prometheus`. The tool Prometheus collects them there, and Grafana draws the graphs.' },
       { h: 'Stop politely', p: 'When the platform sends `SIGTERM`, Spring Boot takes no new requests and lets the running ones finish. Since version 3.4, this is on by default. You only choose how long it may take. In older projects, you will see `server.shutdown=graceful`.' },
-      { h: 'Not for everybody', p: 'Some of these addresses show settings or the content of the memory. Open only what you need, on a port of its own that cannot be reached from the internet.' },
+      { h: 'Not for everybody', p: 'Some of these addresses show settings or the content of the memory. Open only what you need, on a port of its own that cannot be reached from the internet. The rules from the lesson on tokens count there too. Allow `/actuator/prometheus` in them, or your monitoring gets a 401.' },
     ],
     code: `# application.yaml
 spring:
@@ -1351,12 +1353,20 @@ management:
   endpoint:
     health:
       probes:
-        enabled: true`,
+        add-additional-paths: true
+      group:
+        readiness:
+          include: readinessState,db
+
+# On the normal port, the platform asks:
+#   /livez    restart me?
+#   /readyz   send me requests?`,
     notes: [
       ['timeout-per-shutdown-phase: 20s', 'Running requests get at most 20 seconds to finish.'],
-      ['port: 9090', 'A second port, only for the platform and for monitoring.'],
+      ['port: 9090', 'A second port, only for your monitoring.'],
       ['include: health,info,prometheus', 'Only these addresses are open.'],
-      ['probes:', 'Adds `/actuator/health/liveness` and `/actuator/health/readiness`.'],
+      ['add-additional-paths: true', 'Puts the two questions on the normal port. There, an answer also proves that your app can still take requests.'],
+      ['include: readinessState,db', 'Without the database, the app is alive, but not ready. Leave `db` out if your app can still do something useful without it.'],
     ],
     insight: 'Choose a time that is longer than your slowest normal request, and shorter than the time that the platform allows. Kubernetes waits for 30 seconds by default.',
     keyPoints: ['"Alive" and "ready" are two different questions.', 'A graceful shutdown lets running requests finish.', 'Show health and metrics only inside your own network.'],
@@ -1375,12 +1385,15 @@ management:
         include: ⟦health⟧,prometheus
   endpoint:
     health:
-      ⟦probes⟧:
-        enabled: true
+      probes:
+        add-additional-paths: true
+      ⟦group⟧:
+        ⟦readiness⟧:
+          include: readinessState,⟦db⟧   # not ready without the database
 
-# The platform asks:
-#   /actuator/health/⟦liveness⟧    restart me?
-#   /actuator/health/⟦readiness⟧   send me requests?`, 'The two questions are "alive?" and "ready?".', 'yaml'),
+# On the normal port, the platform asks:
+#   /⟦livez⟧    restart me?
+#   /⟦readyz⟧   send me requests?`, 'The two questions are "alive?" and "ready?".', 'yaml'),
     questions: [
       q('What does a graceful shutdown prevent during a release?', ['Running requests that are cut off in the middle', 'Mistakes in the new version of the code', 'Changes to the database'], 'The server stops accepting new requests, finishes the running ones and only then stops.'),
       q('What is a readiness probe for?', ['It tells the platform whether to send requests', 'It restarts the database when it is slow', 'It measures how much of the code is tested'], 'An app can be alive but not yet ready to serve requests.'),
@@ -1395,7 +1408,7 @@ management:
       'A growing application often ends in one of two ways. Either everything uses everything, and each change breaks something far away. Or there are twenty small services that nobody can start on a laptop. There is a good way in between: one application, made of clear modules.',
       { h: 'Packages by topic', p: 'Do not sort by kind, with one package for all controllers and another for all services. Sort by topic: `lists`, `users`, `notifications`. Each package below the main class is a module, and holds everything for its topic.' },
       { h: 'A small public side', p: 'Other modules may use only the classes directly in the package of a module. What is in a package below it, such as `lists.internal`, is private. The smaller the public side is, the more you can change inside without asking anybody.' },
-      { h: 'A test guards the borders', p: 'Spring Modulith reads your packages. Its test fails when a module uses the inside of another one, or when two modules depend on each other in a circle. The rule then no longer lives only in a document that nobody reads.' },
+      { h: 'A test guards the borders', p: 'Add "Spring Modulith" on start.spring.io. It reads your packages, and its test fails when a module uses the inside of another one, or when two modules depend on each other in a circle. The rule then no longer lives only in a document that nobody reads.' },
       { h: 'When to split', p: 'Turn a module into a service of its own only for a good reason: another team looks after it, it needs ten times as many servers, or it must keep running when the rest is down. Every split turns a method call into a call over the network, which can be slow and can fail. With clear modules, you can do it later.' },
     ],
     files: [

@@ -455,6 +455,7 @@ export function followRequest(req, res, next) {
         code: `// JSON logs, in application.yaml: logging.structured.format.console: ecs
 
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
 class RequestIdFilter extends OncePerRequestFilter {
 
   @Override

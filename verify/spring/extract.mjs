@@ -135,3 +135,57 @@ import com.eatthepath.pushy.apns.util.*;
 import org.springframework.beans.factory.annotation.Value;
 `, code('mb-13', 'Spring Boot'));
 console.log('written');
+
+// ---------------- With sign-in ----------------
+const SECURITY = `${WEB}import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.jdbc.core.simple.JdbcClient;
+`;
+lesson('secure', 'sb_7', 'SecurityConfig', SECURITY, code('sb-7'));
+lesson('secure', 'sb_7x', 'SecurityConfig', SECURITY, `@Configuration class SecurityConfig {\n${exercise('sb-7')}\n}`);
+lesson('secure', 'sb_p1', 'ListAccess', SECURITY, code('sb-p1'));
+lesson('secure', 'sb_p1', 'SecurityConfig', SECURITY, code('sb-7'));
+lesson('secure', 'sb_p1x', 'ListAccess', SECURITY, exercise('sb-p1')
+  .replaceAll(/(boolean isMember.*?)\{ \/\* \.\.\. \*\/ \}/g, '$1{ return userId.equals("mia") || userId.equals("ben"); }')
+  .replaceAll(/(boolean isOwner.*?)\{ \/\* \.\.\. \*\/ \}/g, '$1{ return userId.equals("mia"); }')
+  .replace(/(ItemDto add.*?)\{ \/\* \.\.\. \*\/ \}/, '$1{ return new ItemDto(input.name()); }')
+  .replace(/(void delete.*?)\{ \/\* \.\.\. \*\/ \}/, '$1{ }'));
+lesson('secure', 'sb_p1x', 'SecurityConfig', SECURITY, code('sb-7'));
+put('secure/src/main/resources/sb_8/application.yaml', code('sb-8'));
+
+// The Spring Boot parts of the "Mobile + backend" lessons, together in one server
+const mobile = (file, imports, text) => lesson('secure', 'mobile', file, SECURITY + imports, text, { app: false });
+mobile('ItemController', '', code('mb-2', 'Spring Boot'));
+mobile('SecurityConfig', '', code('mb-6', 'Spring Boot'));
+mobile('RefreshService', '', code('mb-7', 'Spring Boot'));
+mobile('AddItemController', '', `record NewItem(@NotNull UUID id, @NotBlank @Size(max = 100) String name) {}
+record ItemDto(UUID id, String name, boolean done) {}
+@RestController class AddItemController {
+  private final JdbcClient db;
+  AddItemController(JdbcClient db) { this.db = db; }
+${code('mb-8', 'Spring Boot')}
+}`);
+mobile('ProblemHandler', 'import org.slf4j.MDC;\n', code('mb-9', 'Spring Boot'));
+mobile('HistoryController', '', code('mb-10', 'Spring Boot'));
+mobile('ChangesController', '', code('mb-11', 'Spring Boot'));
+mobile('PhotoController', 'import software.amazon.awssdk.services.s3.presigner.S3Presigner;\n', code('mb-12', 'Spring Boot'));
+mobile('ItemChanges', 'import org.springframework.transaction.annotation.Transactional;\nimport tools.jackson.databind.json.JsonMapper;\n', code('mb-14', 'Spring Boot'));
+mobile('ListsController', '', code('mb-16', 'Spring Boot'));
+mobile('ListController', '', code('mb-17', 'Spring Boot'));
+mobile('RequestIdFilter', 'import jakarta.servlet.*;\nimport jakarta.servlet.http.*;\nimport org.slf4j.MDC;\nimport org.springframework.web.filter.OncePerRequestFilter;\n', code('mb-18', 'Spring Boot'));
+
+// ---------------- Modules ----------------
+put('modules/src/test/java/com/example/shop/ModulesTest.java', `package com.example.shop;
+import org.junit.jupiter.api.Test;
+import org.springframework.modulith.core.ApplicationModules;
+import org.springframework.modulith.docs.Documenter;
+${code('sb-p2', 'ModulesTest.java')}`);
+put('modules/src/main/java/com/example/shop/notifications/package-info.java', code('sb-p2', 'package-info.java'));
+const [, paymentsInfo] = exercise('sb-p2').split('// package-info.java: payments may use only the module "users"\n');
+put('modules/src/main/java/com/example/shop/payments/package-info.java', `${paymentsInfo}\n\nimport org.springframework.modulith.ApplicationModule;\n`);
