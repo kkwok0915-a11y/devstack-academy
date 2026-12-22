@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react';
-import { AFTER_PATHS, PATHS, TIERS, TRACKS, examById, lessonsOf, trackById } from '../data/index.js';
+import { PATHS, TIERS, examById, lessonsOf, trackById } from '../data/index.js';
 import { allLessonsDone, lessonCount, nextLesson, trackStats } from '../lib/progress.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
@@ -40,7 +40,7 @@ function Continue({ next }) {
   const isPassed = (examId) => Boolean(progress.exams[examId]?.passedOn);
 
   if (!next) {
-    const examId = [path.exam, `${AFTER_PATHS}-final`].find((id) => !isPassed(id));
+    const examId = [path.exam, ...path.then.map((id) => `${id}-final`)].find((id) => !isPassed(id));
     return (
       <div>
         <p className="mb-2">
@@ -146,19 +146,15 @@ function PathColumn({ path }) {
   );
 }
 
-// Both paths lead here. The four levels show what a senior role needs besides a framework.
-function SeniorSkills() {
+// A track that comes after the paths, with the lessons of each of its four stages.
+function Stages({ track, title, children }) {
   const { progress } = useProgress();
-  const track = trackById[AFTER_PATHS];
   const lessons = lessonsOf(track.id);
   return (
-    <section className="border-y border-rule" style={{ '--line': `var(--t-${track.id})` }}>
+    <section className="border-t border-rule" style={{ '--line': `var(--t-${track.id})` }}>
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 className="text-2xl">After your path: what makes a senior developer</h2>
-        <p className="mt-2 max-w-3xl text-lg">
-          Knowing a framework is only one part of a senior role. Both paths lead to these {lessons.length}{' '}
-          lessons about the rest: design, databases, security, running software and working with people.
-        </p>
+        <h2 className="text-2xl">{title}</h2>
+        <p className="mt-2 max-w-3xl text-lg">{children}</p>
         <ol className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {track.stages.map((stage, level) => (
             <li key={stage.name} className="border-t-8 border-line pt-3">
@@ -206,13 +202,14 @@ export default function Home() {
     <>
       <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 md:grid md:grid-cols-2 md:gap-x-10 lg:gap-x-16 lg:pt-14">
         <div>
-          <PageTitle className="text-4xl sm:text-5xl">
-            Learn to build websites and iPhone apps, from zero to pro
+          <PageTitle className="text-4xl sm:text-5xl md:text-4xl lg:text-5xl">
+            Learn to build websites, iPhone apps and servers, from zero to pro
           </PageTitle>
           <p className="mt-4 max-w-2xl text-lg">
-            {lessonCount} short lessons on GitHub, React, Next.js, Swift and SwiftUI, and on the skills that
-            make a senior developer. You read, study real examples, practise and take a quiz. Exams tell
-            you when you are ready to move on.
+            {lessonCount} short lessons on GitHub, React, Next.js, Swift, SwiftUI, Node.js and Spring Boot,
+            on how apps and servers work together, and on the skills that make a senior developer. You
+            read, study real examples, practise and take a quiz. Exams tell you when you are ready to
+            move on.
           </p>
         </div>
         <div className="mt-8 flex flex-col gap-7 md:row-start-2 lg:row-start-auto lg:mt-0 lg:justify-end">
@@ -241,38 +238,29 @@ export default function Home() {
             ))}
           </ol>
           <p className="mt-8 max-w-3xl">
-            Each level ends with a timed checkpoint. Each main track also has a final exam and a project
-            that you build on your own computer.
+            Each level ends with a timed checkpoint. Each track also has a final exam and a project that
+            you build on your own computer.
           </p>
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-4 py-14 sm:px-6 md:grid-cols-2">
+      <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-14 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-3">
         {Object.values(PATHS).map((path) => (
           <PathColumn key={path.id} path={path} />
         ))}
       </div>
 
-      <SeniorSkills />
+      <Stages track={trackById.mobile} title="Mobile + backend: where the app and the server meet">
+        The iOS path and the backend path come together here. In {lessonsOf('mobile').length} lessons, you
+        follow one iPhone app and its server from the first request to the release. The server is written
+        twice, in Node.js and in Spring Boot, so that you can compare them.
+      </Stages>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 className="text-2xl">Optional: backend tracks</h2>
-        <ul className="mt-6 grid gap-x-16 gap-y-6 md:grid-cols-2">
-          {TRACKS.filter((track) => track.extra).map((track) => (
-            <li key={track.id} className="flex gap-4">
-              <Bullet track={track} />
-              <div className="pt-1">
-                <h3 className="text-xl">
-                  <a href={`#track-${track.id}`} className="hover:underline">
-                    {track.name}
-                  </a>
-                </h3>
-                <p className="mt-1 text-mute">{track.description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Stages track={trackById.senior} title="After your path: what makes a senior developer">
+        Knowing a framework is only one part of a senior role. All paths lead to these{' '}
+        {lessonsOf('senior').length} lessons about the rest: design, databases, security, running software
+        and working with people.
+      </Stages>
     </>
   );
 }

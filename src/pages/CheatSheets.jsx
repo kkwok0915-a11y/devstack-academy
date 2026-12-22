@@ -6,7 +6,7 @@ import TrackTabs from '../components/TrackTabs.jsx';
 function languageOf(track, { label, code, lang }) {
   if (lang) return lang;
   if (label.includes('CSS')) return 'css';
-  if (/^(npx|npm|node|git|gh) /.test(code)) return 'bash';
+  if (/^(npx|npm|node|git|gh|docker|curl|java|\.\/mvnw) /.test(code)) return 'bash';
   if (/^(spring|server)\.|^permissions:/.test(code)) return 'yaml';
   return track.lang;
 }

@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { PROJECTS, examById } from '../data/index.js';
+import { PROJECTS, examById, lessonById } from '../data/index.js';
 import { trackStats } from '../lib/progress.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
@@ -63,6 +63,17 @@ export default function Track({ track }) {
         <aside className="space-y-10">
           <SideCard title="Before you start">
             <p>{track.needs}</p>
+            {track.prepare && (
+              <ul className="space-y-1.5">
+                {track.prepare.map((id) => (
+                  <li key={id}>
+                    <a href={lessonLink(lessonById[id])} className="link">
+                      {lessonById[id].title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </SideCard>
           <SideCard title="The big ideas">
             <ul className="space-y-2">
@@ -74,16 +85,14 @@ export default function Track({ track }) {
               ))}
             </ul>
           </SideCard>
-          {project && (
-            <SideCard title="Project">
-              <p>
-                <strong>{project.title}.</strong> {project.brief}
-              </p>
-              <a href={`#project-${track.id}`} className="btn btn-quiet w-full">
-                {stepsDone > 0 ? `${stepsDone} of ${project.steps.length} steps done` : 'See the steps'}
-              </a>
-            </SideCard>
-          )}
+          <SideCard title="Project">
+            <p>
+              <strong>{project.title}.</strong> {project.brief}
+            </p>
+            <a href={`#project-${track.id}`} className="btn btn-quiet w-full">
+              {stepsDone > 0 ? `${stepsDone} of ${project.steps.length} steps done` : 'See the steps'}
+            </a>
+          </SideCard>
           <SideCard title="Final exam">
             <p>
               {exam.size} questions from the whole track in {exam.minutes} minutes. Pass with {exam.pass}% to

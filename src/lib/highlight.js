@@ -54,13 +54,15 @@ const TS = [
 
 const JAVA = [
   ['comment', /\/\/.*|\/\*[\s\S]*?\*\//y],
-  ['string', /"(?:\\.|[^"\\\n])*"/y],
+  ['string', /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"/y],
   ['attribute', /@[A-Za-z]\w*/y],
   ['number', /\d[\d_]*(?:\.\d+)?/y],
   [
     'keyword',
-    words(`boolean class extends false final if implements import int interface new null package
-      private public record return static this throws true var void`),
+    words(`boolean break byte case catch char class continue default do double else enum extends
+      false final finally float for if implements import instanceof int interface long new null
+      package private protected public record return short static super switch this throw throws
+      true try var void while yield`),
     notAfterDot,
   ],
   ['type', /[A-Z]\w*/y],
@@ -72,7 +74,11 @@ const BASH = [
   ['comment', /#.*/y, startsWord],
   ['string', /'[^'\n]*'|"(?:\\.|[^"\\\n])*"/y],
   ['attribute', /--?[A-Za-z][\w-]*/y, startsWord],
-  ['keyword', /(?:git|gh|npm|npx|node|cd|mkdir|echo|export)(?=\s|$)/my, startsWord],
+  [
+    'keyword',
+    /(?:git|gh|npm|npx|node|java|docker|curl|psql|cd|mkdir|echo|export|\.\/mvnw)(?=\s|$)/my,
+    startsWord,
+  ],
   ['plain', /[^\s"'#]+/y],
 ];
 
@@ -83,6 +89,21 @@ const YAML = [
   ['attribute', /[\w.-]+(?=:(?:\s|$)|=)/my],
   ['keyword', /(?:true|false)(?![\w-])/y],
   ['plain', /[^\s"'{},[\]]+/y],
+];
+
+const JSON_RULES = [
+  ['attribute', /"(?:\\.|[^"\\\n])*"(?=\s*:)/y],
+  ['string', /"(?:\\.|[^"\\\n])*"/y],
+  ['number', /-?\d+(?:\.\d+)?/y],
+  ['keyword', /(?:true|false|null)(?!\w)/y],
+];
+
+const DOCKERFILE = [
+  ['comment', /^#.*/my],
+  ['keyword', /^(?:FROM|RUN|CMD|COPY|ENV|EXPOSE|USER|WORKDIR|ENTRYPOINT)(?=\s)|\bAS(?=\s)/my],
+  ['string', /"[^"\n]*"/y],
+  ['attribute', /--?[A-Za-z][\w-]*/y, startsWord],
+  ['plain', /[^\s"]+/y],
 ];
 
 const CSS = [
@@ -109,12 +130,12 @@ const SQL = [
   ['number', /\d+(?:\.\d+)?/y],
   [
     'keyword',
-    words(`ADD ALTER ALWAYS ANALYZE AND AS BEGIN BETWEEN BY CHECK COLUMN COMMIT CONCURRENTLY CREATE
-      DEFAULT DELETE DESC DROP EXPLAIN FROM GENERATED GROUP HAVING IDENTITY INDEX INSERT INTO IS
-      JOIN KEY LEFT LIMIT NOT NULL ON OR ORDER PRIMARY REFERENCES ROLLBACK SELECT SET TABLE UNIQUE
-      UPDATE VALUES WHERE`),
+    words(`ADD ALTER ALWAYS ANALYZE AND AS BEGIN BETWEEN BY CHECK COLUMN COMMIT CONCURRENTLY CONFLICT
+      CREATE DEFAULT DELETE DESC DO DROP EXPLAIN FOR FROM GENERATED GROUP HAVING IDENTITY INDEX
+      INSERT INTO IS JOIN KEY LEFT LIMIT LISTEN LOCKED NOT NOTHING NOTIFY NULL ON OR ORDER PRIMARY
+      REFERENCES RETURNING ROLLBACK SELECT SET SKIP TABLE UNIQUE UPDATE VALUES WHERE`),
   ],
-  ['type', words('bigint integer text timestamptz')],
+  ['type', words('bigint boolean integer text timestamptz uuid')],
   ['function', /[A-Za-z_]\w*(?=\()/y],
   ['plain', /\w+/y],
 ];
@@ -136,7 +157,7 @@ const TEXT = [
   ['plain', /[^\s`]+/y],
 ];
 
-const LANGUAGES = {
+export const LANGUAGES = {
   swift: SWIFT,
   js: JSX,
   jsx: JSX,
@@ -144,6 +165,8 @@ const LANGUAGES = {
   java: JAVA,
   bash: BASH,
   yaml: YAML,
+  json: JSON_RULES,
+  dockerfile: DOCKERFILE,
   css: CSS,
   html: HTML,
   sql: SQL,

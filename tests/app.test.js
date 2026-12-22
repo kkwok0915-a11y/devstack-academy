@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  AFTER_PATHS,
   EXAMS,
+  LESSONS,
   PATHS,
   examById,
   lessonById,
@@ -12,7 +12,7 @@ import {
 } from '../src/data/index.js';
 import { isRightAnswer } from '../src/lib/answers.js';
 import { gradeAttempt, startAttempt } from '../src/lib/exam.js';
-import { EMPTY, levelOf, nextLesson, readBackup, xpOf } from '../src/lib/progress.js';
+import { EMPTY, levelOf, nextLesson, preparesFor, readBackup, xpOf } from '../src/lib/progress.js';
 
 test('an exam never repeats a question and asks about every lesson it can', () => {
   for (const exam of EXAMS) {
@@ -69,14 +69,45 @@ test('levels and the next lesson follow your progress', () => {
   assert.equal(nextLesson({ ...EMPTY, last: 'sf-1', lessons: ['sf-1'] }), lessonById['sf-2']);
 });
 
-test('both paths lead to the senior skills', () => {
-  for (const path of Object.values(PATHS)) {
-    const lessons = path.tracks.flatMap((id) => lessonsOf(id)).map((lesson) => lesson.id);
-    assert.equal(nextLesson({ ...EMPTY, path: path.id, lessons }), lessonsOf(AFTER_PATHS)[0]);
-
-    const all = [...lessons, ...lessonsOf(AFTER_PATHS).map((lesson) => lesson.id)];
-    assert.equal(nextLesson({ ...EMPTY, path: path.id, lessons: all }), null);
+// Finishes one lesson after the other, always the one that "Continue" leads to.
+function walk(start) {
+  const order = [];
+  let progress = start;
+  for (let next = nextLesson(progress); next; next = nextLesson(progress)) {
+    order.push(next.id);
+    assert.ok(order.length <= LESSONS.length, 'the same lesson came twice');
+    progress = { ...progress, last: next.id, lessons: [...progress.lessons, next.id] };
   }
+  return order;
+}
+
+test('every path goes through its tracks, and then through those that follow', () => {
+  for (const path of Object.values(PATHS)) {
+    const tracks = [...path.tracks, ...path.then];
+    const order = walk({ ...EMPTY, path: path.id }).filter((id) => tracks.includes(lessonById[id].trackId));
+    assert.deepEqual(
+      order,
+      tracks.flatMap((id) => lessonsOf(id)).map((lesson) => lesson.id),
+      path.id
+    );
+  }
+  assert.equal(walk(EMPTY).length, LESSONS.length);
+});
+
+test('a path borrows a few lessons that prepare you for one of its tracks', () => {
+  const github = lessonsOf('github').map((lesson) => lesson.id);
+  const [first, second] = lessonsOf('nodejs').map((lesson) => lesson.id);
+  const backend = { ...EMPTY, path: 'backend' };
+
+  const order = walk({ ...backend, lessons: github, last: github.at(-1) });
+  assert.deepEqual(order.slice(0, 4), ['rx-1', 'rx-2', 'rx-3', first]);
+
+  // Whoever has started the track no longer needs them
+  assert.equal(nextLesson({ ...backend, lessons: [first], last: first }).id, second);
+
+  assert.equal(preparesFor(backend, lessonById['rx-1']), 'nodejs');
+  assert.equal(preparesFor(backend, lessonById['rx-4']), undefined);
+  assert.equal(preparesFor({ ...EMPTY, path: 'web' }, lessonById['rx-1']), undefined);
 });
 
 test('small differences in typed answers are forgiven', () => {

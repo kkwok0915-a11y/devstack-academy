@@ -1,5 +1,5 @@
 import { useDeferredValue, useRef, useState } from 'react';
-import { LESSONS, TRACKS, levelName, trackById } from '../data/index.js';
+import { LESSONS, TRACKS, filesOf, levelName, trackById } from '../data/index.js';
 import { lessonLink } from '../lib/router.js';
 import Bullet from './Bullet.jsx';
 import Dialog from './Dialog.jsx';
@@ -24,7 +24,7 @@ const ENTRIES = [
       levelName(trackById[lesson.trackId], lesson.tier),
       ...lesson.read.map((block) => (typeof block === 'string' ? block : `${block.h} ${block.p}`)),
       ...lesson.keyPoints,
-      lesson.code,
+      ...filesOf(lesson).map((file) => file.code),
     ]
       .join(' ')
       .toLowerCase(),
@@ -85,7 +85,7 @@ export default function SearchDialog({ onClose }) {
           />
         </form>
         <p role="status" className="sr-only">
-          {query && `${results.length} results`}
+          {query && `${results.length} ${results.length === 1 ? 'result' : 'results'}`}
         </p>
         {results.length > 0 && (
           <ul ref={list} className="mt-4 max-h-[55vh] divide-y divide-rule overflow-y-auto">
