@@ -38,7 +38,7 @@ class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(rules -> rules
-            .requestMatchers("/actuator/health/**").permitAll()
+            .requestMatchers("/livez", "/readyz").permitAll()
             .requestMatchers("/admin/**").hasAuthority("SCOPE_admin")
             .anyRequest().authenticated())
         .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))

@@ -103,6 +103,8 @@ await compare('list, version 2', '/lists/7', { user: 'mia', headers: { 'X-API-Ve
 await compare('list, version 3', '/lists/7', { user: 'mia', headers: { 'X-API-Version': '3' } });
 await compare('list is full', '/full', { user: 'mia' });
 await compare('crash', '/crash', { user: 'mia' });
+await compare('history, no number', '/history?after=abc', { user: 'mia' });
+await compare('history, limit 0', '/history?limit=0', { user: 'mia' });
 await compare('unknown address', '/nothing-here', { user: 'mia' });
 console.log('SAME in total', same);
 console.log('GET /me on Spring', (await ask(SPRING, '/me', { user: 'mia' })).body);
@@ -133,7 +135,8 @@ if (process.env.S3) {
   console.log('PHOTO ticket for somebody else', (await ask(SPRING, `/items/${idA}/photo`, { user: 'tom', method: 'POST' })).status);
 }
 const lines = spring.log.split('\n').filter((l) => l.startsWith('{'));
-console.log('LOG of Spring, a line with an id:', lines.find((l) => l.includes('requestId'))?.slice(0, 700));
+for (const l of lines.filter((l) => l.includes('requestId')).slice(0, 3)) console.log('LOG of Spring, a line with an id:', l.replace(/"stack_trace":"[^"]{200}[^"]*"/, '"stack_trace":"..."').slice(0, 700));
+console.log('LOG lines with an error, but without an id:', lines.filter((l) => /ERROR/.test(l) && !l.includes('requestId')).length);
 console.log('LOG lines that are not JSON:', spring.log.split('\n').filter((l) => l && !l.startsWith('{')).slice(0, 5));
 for (const child of children) child.kill();
 process.exit(0);

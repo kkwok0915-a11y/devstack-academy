@@ -458,6 +458,8 @@ export function followRequest(req, res, next) {
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class RequestIdFilter extends OncePerRequestFilter {
 
+  private static final Logger log = LoggerFactory.getLogger(RequestIdFilter.class);
+
   @Override
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -471,6 +473,9 @@ class RequestIdFilter extends OncePerRequestFilter {
     MDC.put("requestId", id);
     try {
       chain.doFilter(request, response);
+    } catch (Exception error) {
+      log.error("The request failed", error);
+      throw error;
     } finally {
       MDC.remove("requestId");
     }
@@ -478,7 +483,9 @@ class RequestIdFilter extends OncePerRequestFilter {
 }`,
         notes: [
           ['logging.structured.format.console: ecs', 'Writes every line as JSON. Everything in the MDC is part of it.'],
+          ['@Order(Ordered.HIGHEST_PRECEDENCE)', 'Runs before the check of the token, so that a refused request has an id as well.'],
           ['MDC.put("requestId", id)', 'From now on, the id stands in every line of this request.'],
+          ['log.error("The request failed", error)', 'Written here, because a moment later the id is gone.'],
           ['finally', 'Threads are used again. Without this line, the next request would get the old id.'],
         ],
       },

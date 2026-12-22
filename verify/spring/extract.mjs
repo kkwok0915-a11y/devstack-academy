@@ -171,14 +171,14 @@ record ItemDto(UUID id, String name, boolean done) {}
   AddItemController(JdbcClient db) { this.db = db; }
 ${code('mb-8', 'Spring Boot')}
 }`);
-mobile('ProblemHandler', 'import org.slf4j.MDC;\n', code('mb-9', 'Spring Boot'));
+mobile('ProblemHandler', '', code('mb-9', 'Spring Boot'));
 mobile('HistoryController', '', code('mb-10', 'Spring Boot'));
 mobile('ChangesController', '', code('mb-11', 'Spring Boot'));
 mobile('PhotoController', 'import software.amazon.awssdk.services.s3.presigner.S3Presigner;\n', code('mb-12', 'Spring Boot'));
 mobile('ItemChanges', 'import org.springframework.transaction.annotation.Transactional;\nimport tools.jackson.databind.json.JsonMapper;\n', code('mb-14', 'Spring Boot'));
 mobile('ListsController', '', code('mb-16', 'Spring Boot'));
 mobile('ListController', '', code('mb-17', 'Spring Boot'));
-mobile('RequestIdFilter', 'import jakarta.servlet.*;\nimport jakarta.servlet.http.*;\nimport org.slf4j.MDC;\nimport org.springframework.web.filter.OncePerRequestFilter;\n', code('mb-18', 'Spring Boot'));
+mobile('RequestIdFilter', 'import jakarta.servlet.*;\nimport jakarta.servlet.http.*;\nimport org.slf4j.*;\nimport org.springframework.web.filter.OncePerRequestFilter;\n', code('mb-18', 'Spring Boot'));
 
 // ---------------- Modules ----------------
 put('modules/src/test/java/com/example/shop/ModulesTest.java', `package com.example.shop;

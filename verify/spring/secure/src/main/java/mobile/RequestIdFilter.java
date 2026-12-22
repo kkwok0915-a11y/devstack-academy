@@ -26,12 +26,13 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
-import org.slf4j.MDC;
+import org.slf4j.*;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 // JSON logs, in application.yaml: logging.structured.format.console: ecs
 
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
 class RequestIdFilter extends OncePerRequestFilter {
 
   @Override

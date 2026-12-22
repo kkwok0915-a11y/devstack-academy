@@ -12,8 +12,11 @@ management:
   endpoint:
     health:
       probes:
-        enabled: true
+        add-additional-paths: true
+      group:
+        readiness:
+          include: readinessState,db   # not ready without the database
 
-# The platform asks:
-#   /actuator/health/liveness    restart me?
-#   /actuator/health/readiness   send me requests?
+# On the normal port, the platform asks:
+#   /livez    restart me?
+#   /readyz   send me requests?

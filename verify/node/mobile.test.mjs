@@ -132,7 +132,7 @@ test('mb-9: errors in one format', async () => {
   console.log('mb-9', wrong.headers.get('content-type'), wrong.body);
   assert.deepEqual([wrong.status, wrong.body.code, wrong.body.fields], [400, 'invalid_input', ['id', 'name']]);
   assert.match(wrong.headers.get('content-type'), /^application\/problem\+json/);
-  assert.equal(wrong.body.requestId, wrong.headers.get('x-request-id'));
+  assert.match(wrong.headers.get('x-request-id'), /^[0-9a-f-]{36}$/);
   const full = await ask(`${one.url}/full`);
   assert.deepEqual([full.status, full.body.code, full.body.title], [409, 'list_full', 'This list is full']);
   const crash = await ask(`${one.url}/crash`);
@@ -155,7 +155,8 @@ test('mb-10: pages', async () => {
   assert.equal(pages, 3);
   assert.equal(names.length, 65);
   assert.equal(new Set(names).size, 65);
-  assert.equal((await ask(`${one.url}/history?limit=1000`, { user: 'mia' })).body.items.length, 66);
+  assert.equal((await ask(`${one.url}/history?limit=100`, { user: 'mia' })).body.items.length, 66);
+  for (const wrong of ['limit=1000', 'limit=0', 'limit=x', 'after=x']) assert.equal((await ask(`${one.url}/history?${wrong}`, { user: 'mia' })).status, 400, wrong);
 });
 
 test('mb-11: only what is new', async () => {

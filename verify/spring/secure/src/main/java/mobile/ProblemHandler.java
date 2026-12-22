@@ -24,7 +24,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.slf4j.MDC;
 
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)

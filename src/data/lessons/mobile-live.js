@@ -80,9 +80,13 @@ struct HistoryView: View {
       },
       {
         name: 'Node.js', lang: 'js',
-        code: `app.get('/history', async (req, res) => {
-  const limit = Math.min(Number(req.query.limit) || 30, 100);
-  const after = req.query.after ?? null;
+        code: `const PageQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+  after: z.string().regex(/^\\d+$/).optional(),
+});
+
+app.get('/history', async (req, res) => {
+  const { limit, after = null } = PageQuery.parse(req.query);
 
   const { rows } = await pool.query(
     \`SELECT id, name, photo FROM history
@@ -97,7 +101,7 @@ struct HistoryView: View {
   res.json({ items, nextCursor });
 });`,
         notes: [
-          ['Math.min(Number(req.query.limit) || 30, 100)', 'Nobody can ask for a million rows.'],
+          ['.max(100).default(30)', 'Nobody can ask for a million rows. A larger number gets a 400.'],
           ['id < $2', 'Continues exactly after the last entry that the app has.'],
           ['limit + 1', 'If one row more comes back, there is another page. This saves a second query.'],
         ],
