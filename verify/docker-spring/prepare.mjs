@@ -1,5 +1,6 @@
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { code, exercise } from '../lessons.mjs';
+mkdirSync(new URL('src/main/java/com/example/shop/', import.meta.url), { recursive: true });
 const put = (name, text) => writeFileSync(new URL(name, import.meta.url), text);
 put('src/main/java/com/example/shop/ShopApplication.java', `package com.example.shop;
 import java.util.Map;
