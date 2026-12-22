@@ -13,7 +13,7 @@ for mode in "main actor by default:-default-isolation MainActor -enable-upcoming
   echo "=== ${mode%%:*}"
   for d in work/mb-*; do
     parse=""; grep -q "@main" $d/*.swift && parse="-parse-as-library"
-    out=$(xcrun swiftc -typecheck -swift-version 6 -module-name Lesson $parse ${mode#*:} -D DEBUG -sdk "$SDK" -target $ARCH-apple-ios26.0-simulator $d/*.swift 2>&1)
+    out=$(xcrun swiftc -emit-sil -o /dev/null -swift-version 6 -module-name Lesson $parse ${mode#*:} -D DEBUG -sdk "$SDK" -target $ARCH-apple-ios26.0-simulator $d/*.swift 2>&1)
     if [ $? = 0 ]; then echo "OK    $(basename $d) $(echo "$out" | grep -c "warning:") warnings"; else echo "ERROR $(basename $d)"; fi
     echo "$out" | grep -E "error:|warning:|note:" | sed "s#$PWD/work/##" | cut -c1-330 | head -14
   done
