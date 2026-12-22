@@ -1,0 +1,12 @@
+import { writeFileSync } from 'node:fs';
+import { code, exercise } from '../lessons.mjs';
+const put = (name, text) => writeFileSync(new URL(name, import.meta.url), text);
+put('src/main/java/com/example/shop/ShopApplication.java', `package com.example.shop;
+import java.util.Map;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+${code('sb-b1').replace('return Map.of("message", "Hello from Spring Boot");', 'return Map.of("message", "Hello from Spring Boot", "memory", String.valueOf(Runtime.getRuntime().maxMemory() / 1_000_000), "user", String.valueOf(ProcessHandle.current().info().user()));')}`);
+const full = code('sb-p3');
+put('Dockerfile', full);
+put('Dockerfile.exercise', full.slice(0, full.indexOf('# 2. Copy')) + exercise('sb-p3'));
