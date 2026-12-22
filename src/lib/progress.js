@@ -1,0 +1,270 @@
+import {
+  AFTER_PATHS,
+  FLASHCARDS,
+  LESSONS,
+  PATHS,
+  PROJECTS,
+  TRACKS,
+  examById,
+  lessonById,
+  lessonsOf,
+  trackById,
+} from '../data/index.js';
+import { readJson, writeJson } from './storage.js';
+
+const KEY = 'devstack_academy_v2';
+const VERSION_1_KEY = 'devstack_academy_pro_v1';
+
+export const EMPTY = {
+  version: 2,
+  lessons: [], // ids of finished lessons
+  quiz: {}, // lesson id -> best number of correct answers
+  practice: [], // ids of lessons with a solved exercise
+  exams: {}, // exam id -> { best, attempts, passedOn }
+  cards: [], // ids of flashcards you know
+  steps: {}, // track id -> finished project steps
+  path: null, // 'web', 'ios' or null
+  last: null, // the lesson you opened most recently
+  name: '', // shown on certificates
+  theme: null, // 'light', 'dark' or null to follow the device
+  bonusXp: 0, // XP carried over from the first version of the site
+};
+
+export const XP = {
+  lesson: 50,
+  practice: 20,
+  perfectQuiz: 15,
+  checkpoint: 60,
+  final: 150,
+  path: 300,
+  step: 15,
+  card: 5,
+};
+
+// One path with its exams gives about 5,000 XP, and the senior skills about 2,700.
+const LEVELS = [
+  { title: 'Novice', from: 0 },
+  { title: 'Apprentice', from: 300 },
+  { title: 'Developer', from: 1200 },
+  { title: 'Experienced Developer', from: 3500 },
+  { title: 'Senior Engineer', from: 7000 },
+  { title: 'Staff Architect', from: 10500 },
+];
+
+// ---------------- Loading and saving ----------------
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const wholeNumber = (value, max) =>
+  Number.isFinite(value) ? Math.min(max, Math.max(0, Math.round(value))) : 0;
+
+function knownIds(value, isKnown) {
+  return Array.isArray(value) ? [...new Set(value)].filter(isKnown) : [];
+}
+
+function knownEntries(value, isKnown, tidy) {
+  if (!isObject(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([id]) => isKnown(id))
+      .map(([id, entry]) => [id, tidy(entry, id)])
+  );
+}
+
+const isLesson = (id) => Object.hasOwn(lessonById, id);
+const isCard = (id) => FLASHCARDS.some((card) => card.id === id);
+
+// Keeps only what this version understands. A damaged backup can never break the site.
+function clean(data) {
+  return {
+    version: 2,
+    lessons: knownIds(data.lessons, isLesson),
+    quiz: knownEntries(data.quiz, isLesson, (best, id) =>
+      wholeNumber(best, lessonById[id].questions.length)
+    ),
+    practice: knownIds(data.practice, (id) => isLesson(id) && Boolean(lessonById[id].exercise)),
+    exams: knownEntries(
+      data.exams,
+      (id) => Object.hasOwn(examById, id),
+      (exam) => ({
+        best: wholeNumber(exam?.best, 100),
+        attempts: wholeNumber(exam?.attempts, 9999),
+        passedOn: typeof exam?.passedOn === 'string' ? exam.passedOn : null,
+      })
+    ),
+    cards: knownIds(data.cards, isCard),
+    steps: knownEntries(
+      data.steps,
+      (id) => Object.hasOwn(PROJECTS, id),
+      (steps, id) => knownIds(steps, (step) => step in PROJECTS[id].steps)
+    ),
+    path: Object.hasOwn(PATHS, data.path) ? data.path : null,
+    last: isLesson(data.last) ? data.last : null,
+    name: typeof data.name === 'string' ? data.name.slice(0, 60) : '',
+    theme: ['light', 'dark'].includes(data.theme) ? data.theme : null,
+    bonusXp: wholeNumber(data.bonusXp, 100000),
+  };
+}
+
+// The first version stored other names, and a running XP total.
+function fromVersion1(old) {
+  const next = clean({
+    lessons: old.completedLessons,
+    cards: old.masteredCards,
+    theme: old.darkMode === false ? 'light' : 'dark',
+  });
+  next.bonusXp = Math.max(0, wholeNumber(old.xp, 100000) - xpOf(next));
+  return next;
+}
+
+function convert(data) {
+  if (!isObject(data)) return null;
+  if (data.version === 2) return clean(data);
+  if (Array.isArray(data.completedLessons)) return fromVersion1(data);
+  return null;
+}
+
+export function loadProgress() {
+  return (
+    convert(readJson('localStorage', KEY)) ??
+    convert(readJson('localStorage', VERSION_1_KEY)) ??
+    EMPTY
+  );
+}
+
+export function saveProgress(progress) {
+  writeJson('localStorage', KEY, progress);
+}
+
+// Returns the progress in a backup file, or null when the file is something else.
+export function readBackup(text) {
+  try {
+    return convert(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
+// ---------------- Numbers for the screens ----------------
+
+// XP is worked out from what you finished. Repeating a quiz never adds XP twice.
+export function xpOf(progress) {
+  const perfect = Object.entries(progress.quiz).filter(
+    ([id, best]) => best === lessonById[id].questions.length
+  ).length;
+  const exams = Object.entries(progress.exams).reduce(
+    (sum, [id, exam]) => sum + (exam.passedOn ? XP[examById[id].kind] : 0),
+    0
+  );
+  const steps = Object.values(progress.steps).flat().length;
+
+  return (
+    progress.bonusXp +
+    progress.lessons.length * XP.lesson +
+    progress.practice.length * XP.practice +
+    perfect * XP.perfectQuiz +
+    exams +
+    steps * XP.step +
+    progress.cards.length * XP.card
+  );
+}
+
+export function levelOf(xp) {
+  const index = LEVELS.findLastIndex((level) => xp >= level.from);
+  const next = LEVELS[index + 1];
+  const { title, from } = LEVELS[index];
+  return {
+    number: index + 1,
+    title,
+    next: next ? { title: next.title, xpLeft: next.from - xp } : null,
+    percent: next ? Math.round(((xp - from) / (next.from - from)) * 100) : 100,
+  };
+}
+
+export const passMark = (lesson) => Math.ceil((lesson.questions.length * 2) / 3);
+
+export function trackStats(progress, trackId) {
+  const lessons = lessonsOf(trackId);
+  const open = lessons.filter((lesson) => !progress.lessons.includes(lesson.id));
+  return {
+    total: lessons.length,
+    done: lessons.length - open.length,
+    next: open[0] ?? null,
+    minutesLeft: open.reduce((sum, lesson) => sum + lesson.minutes, 0),
+  };
+}
+
+// Where "Continue" leads: the lesson you left open, then the rest of that track,
+// then the rest of your path, and the senior skills at the end.
+export function nextLesson(progress) {
+  const last = lessonById[progress.last];
+  if (last && !progress.lessons.includes(last.id)) return last;
+
+  const tracks = progress.path
+    ? [...PATHS[progress.path].tracks, AFTER_PATHS]
+    : TRACKS.filter((track) => !track.extra).map((track) => track.id);
+
+  for (const trackId of last ? [last.trackId, ...tracks] : tracks) {
+    const { next } = trackStats(progress, trackId);
+    if (next) return next;
+  }
+  return null;
+}
+
+export function lessonAfter(lesson) {
+  const lessons = lessonsOf(lesson.trackId);
+  return lessons[lessons.indexOf(lesson) + 1] ?? null;
+}
+
+// ---------------- Changes ----------------
+
+const add = (list, id) => (list.includes(id) ? list : [...list, id]);
+const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+export function createActions(setProgress) {
+  const change = (update) => setProgress((p) => ({ ...p, ...update(p) }));
+
+  return {
+    openLesson: (id) => change(() => ({ last: id })),
+    toggleLesson: (id) => change((p) => ({ lessons: toggle(p.lessons, id) })),
+    solvePractice: (id) => change((p) => ({ practice: add(p.practice, id) })),
+
+    finishQuiz: (id, correct) =>
+      change((p) => ({
+        quiz: { ...p.quiz, [id]: Math.max(p.quiz[id] ?? 0, correct) },
+        lessons: correct >= passMark(lessonById[id]) ? add(p.lessons, id) : p.lessons,
+      })),
+
+    finishExam: (id, percent) =>
+      change((p) => {
+        const before = p.exams[id] ?? { best: 0, attempts: 0, passedOn: null };
+        const passed = percent >= examById[id].pass;
+        return {
+          exams: {
+            ...p.exams,
+            [id]: {
+              best: Math.max(before.best, percent),
+              attempts: before.attempts + 1,
+              passedOn: before.passedOn ?? (passed ? new Date().toISOString() : null),
+            },
+          },
+        };
+      }),
+
+    markCard: (id, known) =>
+      change((p) => ({ cards: known ? add(p.cards, id) : p.cards.filter((x) => x !== id) })),
+    forgetCards: (ids) => change((p) => ({ cards: p.cards.filter((id) => !ids.includes(id)) })),
+
+    toggleStep: (trackId, step) =>
+      change((p) => ({ steps: { ...p.steps, [trackId]: toggle(p.steps[trackId] ?? [], step) } })),
+
+    choosePath: (path) => change(() => ({ path })),
+    setTheme: (theme) => change(() => ({ theme })),
+    setName: (name) => change(() => ({ name: name.slice(0, 60) })),
+    restore: (progress) => setProgress(progress),
+    reset: () => setProgress((p) => ({ ...EMPTY, theme: p.theme })),
+  };
+}
+
+export const allLessonsDone = (progress, trackId) => trackStats(progress, trackId).next === null;
+export const lessonCount = LESSONS.length;
+export const trackOf = (item) => trackById[item.trackId];
