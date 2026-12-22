@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 .vercel
 .env*
+verify/node/work
+verify/node/node_modules

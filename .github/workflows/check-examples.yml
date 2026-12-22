@@ -1,23 +1,33 @@
+# Temporary: runs the code from the lessons for real. Always green, the results are in the log.
 name: Check examples (temporary)
 on:
   push:
     branches: [check-examples]
 permissions:
   contents: read
+concurrency:
+  group: check-examples
+  cancel-in-progress: false
 jobs:
-  swift:
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - run: |
-          sw_vers; ls /Applications | grep -i xcode; xcodebuild -version; swift --version; xcrun --sdk iphonesimulator --show-sdk-version; node --version
-          swift verify/swift/probe.swift 2>&1 || true
-  linux:
+  node:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          docker --version; java -version 2>&1; ls /usr/lib/jvm; mvn -version; psql --version; node --version
-          docker pull -q eclipse-temurin:25-jre; docker pull -q node:26-slim; docker pull -q postgres:18; docker pull -q postgres:19 || true; docker images
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - working-directory: verify/node
+        run: |
+          node --version
+          npm install express@5 pg zod jose helmet express-rate-limit @aws-sdk/client-s3 @aws-sdk/s3-request-presigner 2>&1 | tail -3
+          npm ls --depth=0
+          node --test --test-reporter=spec basics.test.mjs 2>&1 | tail -n 400 || true
+          node --test --test-reporter=spec mobile.test.mjs 2>&1 | tail -n 400 || true
