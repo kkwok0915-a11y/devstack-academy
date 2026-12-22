@@ -73,4 +73,21 @@ export const PROJECTS = {
     ],
     stretch: 'Add a Home Screen widget, and send the app to friends with TestFlight.',
   },
+  senior: {
+    title: 'Run one project like a senior developer',
+    brief: 'Take a project that you have already built, or a small new one, and look after it for three months as if a business depended on it.',
+    steps: [
+      'Find three people who will really use it, and write down which problem it solves for them.',
+      'Write a design document of one page for the next feature, and ask somebody to question it.',
+      'Record two decisions in `docs/decisions/`, including their disadvantages.',
+      'Test the rules that would cost money or trust, on both sides of each limit.',
+      'Sign in with two accounts, and try to reach the data of the other one.',
+      'Agree on a target, such as "99% of saves succeed", and get an alert when you miss it.',
+      'Release one feature behind a flag, first for yourself and then for everyone.',
+      'Break the project on purpose, go back to the last version, and write the report.',
+      'Use it without a mouse and with VoiceOver, and fix the first three problems.',
+      'After three months, write down which decision you would make differently, and why.',
+    ],
+    stretch: 'Let somebody else add a feature. Support them only with your documents, your answers and your reviews.',
+  },
 };

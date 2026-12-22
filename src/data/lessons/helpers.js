@@ -23,3 +23,14 @@ export const js = (prompt, starter, tests, solution, hint) => ({
   solution,
   hint,
 });
+
+// Situations without code. Each step: [situation, [choice, what happens then], ...]
+// Write the strongest choice FIRST. The choices are shuffled, like the options in q().
+export const decide = (prompt, steps) => ({
+  type: 'decide',
+  prompt,
+  steps: steps.map(([situation, ...choices]) => ({
+    situation,
+    choices: choices.map(([text, result]) => ({ text, result })),
+  })),
+});

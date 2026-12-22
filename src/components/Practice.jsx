@@ -5,32 +5,10 @@ import { highlight } from '../lib/highlight.js';
 import { runJavaScript } from '../lib/runner.js';
 import { useSessionState } from '../lib/storage.js';
 import { Output } from './CodeStudy.jsx';
+import Decisions from './Decisions.jsx';
 import Editor from './Editor.jsx';
+import { Hint, Message } from './Message.jsx';
 import Text from './Text.jsx';
-
-function Message({ good, children }) {
-  const Icon = good ? Check : X;
-  return (
-    <p
-      role="status"
-      className={`mt-4 flex gap-3 rounded-md px-4 py-3 ${good ? 'bg-good-soft' : 'bg-bad-soft'}`}
-    >
-      <Icon className={`mt-0.5 size-5 shrink-0 ${good ? 'text-good' : 'text-bad'}`} aria-hidden="true" />
-      <span>{children}</span>
-    </p>
-  );
-}
-
-function Hint({ children }) {
-  return (
-    <p className="mt-4 flex gap-3 rounded-md bg-panel px-4 py-3">
-      <Lightbulb className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-      <span>
-        <Text>{children}</Text>
-      </span>
-    </p>
-  );
-}
 
 // ---------------- Fill in the missing code ----------------
 
@@ -55,13 +33,17 @@ function FillPractice({ lesson, language, onSolved }) {
   const [tries, setTries] = useState(0);
   const [showHint, setShowHint] = useState(false);
 
-  const sameQuotes = !['swift', 'java'].includes(language);
+  const isText = language === 'text';
+  const rules = {
+    sameQuotes: !['swift', 'java'].includes(language),
+    anyCase: isText || language === 'sql',
+  };
   const rightCount = marks?.filter(Boolean).length ?? 0;
   const solved = marks !== null && rightCount === answers.length;
 
   function check(event) {
     event.preventDefault();
-    const next = answers.map((accepted, i) => isRightAnswer(typed[i], accepted, { sameQuotes }));
+    const next = answers.map((accepted, i) => isRightAnswer(typed[i], accepted, rules));
     setMarks(next);
     setTries(tries + 1);
     if (next.every(Boolean)) onSolved();
@@ -95,7 +77,7 @@ function FillPractice({ lesson, language, onSolved }) {
 
   return (
     <form onSubmit={check}>
-      <div className="code rounded-lg">
+      <div className={`code rounded-lg ${isText ? 'code-text' : ''}`}>
         <div className="code-lines">
           {lines.map((tokens, i) => (
             <div key={i} className="code-line">
@@ -114,7 +96,7 @@ function FillPractice({ lesson, language, onSolved }) {
       {marks && (
         <Message good={solved}>
           {solved
-            ? 'All correct. You wrote working code.'
+            ? `All correct. ${isText ? 'This is a document that people can use.' : 'You wrote working code.'}`
             : `${rightCount} of ${answers.length} are right. Have another look at the others.`}
         </Message>
       )}
@@ -380,6 +362,7 @@ const KINDS = {
   fill: FillPractice,
   terminal: TerminalPractice,
   js: JavaScriptPractice,
+  decide: Decisions,
 };
 
 export default function Practice({ lesson, language, onSolved }) {

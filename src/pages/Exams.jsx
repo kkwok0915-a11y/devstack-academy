@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { PATHS, TIERS, TRACKS, examById } from '../data/index.js';
+import { PATHS, TIERS, TRACKS, examById, levelName } from '../data/index.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
 import { Page, PageTitle } from '../components/Shell.jsx';
@@ -62,7 +62,10 @@ export default function Exams() {
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {TIERS.map((tier) => (
                 <li key={tier}>
-                  <ExamLink exam={examById[`${track.id}-${tier.toLowerCase()}`]} label={tier} />
+                  <ExamLink
+                    exam={examById[`${track.id}-${tier.toLowerCase()}`]}
+                    label={levelName(track, tier)}
+                  />
                 </li>
               ))}
               <li className="col-span-2 sm:col-span-1">

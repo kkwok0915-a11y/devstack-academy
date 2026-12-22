@@ -29,12 +29,18 @@ export function CopyButton({ text }) {
 }
 
 // `markedText` highlights every line that contains it. `short` hides the line numbers.
+// Documents (language "text") have no line numbers either, and their long lines wrap.
 export default function CodeBlock({ code, language, markedText = null, short = false }) {
   const lines = useMemo(() => highlight(code, language), [code, language]);
   const plainLines = code.split('\n');
+  const isText = language === 'text';
 
   return (
-    <pre className={`code ${short ? 'code-short' : ''}`} tabIndex={0} aria-label="Code">
+    <pre
+      className={`code ${short ? 'code-short' : ''} ${isText ? 'code-text' : ''}`}
+      tabIndex={0}
+      aria-label={isText ? 'Example' : 'Code'}
+    >
       <code className="code-lines">
         {lines.map((tokens, i) => {
           const isMarked = markedText !== null && plainLines[i].includes(markedText);

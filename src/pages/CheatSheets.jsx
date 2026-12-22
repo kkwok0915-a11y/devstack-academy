@@ -3,7 +3,8 @@ import CodeBlock, { CopyButton } from '../components/CodeBlock.jsx';
 import { Page, PageTitle } from '../components/Shell.jsx';
 import TrackTabs from '../components/TrackTabs.jsx';
 
-function languageOf(track, { label, code }) {
+function languageOf(track, { label, code, lang }) {
+  if (lang) return lang;
   if (label.includes('CSS')) return 'css';
   if (/^(npx|npm|node|git|gh) /.test(code)) return 'bash';
   if (/^(spring|server)\.|^permissions:/.test(code)) return 'yaml';
@@ -34,7 +35,7 @@ export default function CheatSheets({ track = TRACKS[0] }) {
   return (
     <Page>
       <PageTitle>Cheat sheets</PageTitle>
-      <p className="mt-3 max-w-2xl text-lg">Short pieces of code to copy while you work.</p>
+      <p className="mt-3 max-w-2xl text-lg">Short pieces of code and text to copy while you work.</p>
       <TrackTabs page="cheats" tracks={TRACKS} current={track} />
       <div className="mt-10 grid gap-x-10 gap-y-12 lg:grid-cols-2">
         <Sheet title="Every day" entries={essentials} track={track} />

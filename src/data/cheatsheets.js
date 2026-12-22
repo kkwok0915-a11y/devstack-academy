@@ -1,4 +1,5 @@
-const s = (label, code) => ({ label, code });
+// Set lang when a snippet is written in another language than its track.
+const s = (label, code, lang) => ({ label, code, lang });
 
 export const CHEAT_SHEETS = {
   swift: {
@@ -83,6 +84,24 @@ export const CHEAT_SHEETS = {
       s('Put work aside', 'git stash\ngit stash pop'),
       s('Open a pull request', 'gh pr create --fill'),
       s('Cloud login without a key', 'permissions: { id-token: write, contents: read }'),
+    ],
+  },
+  senior: {
+    essentials: [
+      s('Describe a pull request', '# What\nCustomers can download their invoices.\n\n# Why\nSupport sends about 40 invoices a week by hand.\n\n# How to test\nSign in as a customer, open an order and choose "Invoice".\n\n# Risk and way back\nLow. Switch off the flag "invoice-download".', 'text'),
+      s('Look things up quickly', 'const byId = new Map(items.map((i) => [i.id, i]));\nconst item = byId.get(id);'),
+      s('See why a query is slow', 'EXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 42;', 'sql'),
+      s('Check and change in one step', '-- If no row changed, somebody else was faster\nUPDATE products SET stock = stock - 1\nWHERE id = 7 AND stock > 0;', 'sql'),
+      s('Find out why a line exists', 'git blame src/price.js\ngit log -L 40,60:src/price.js', 'bash'),
+      s('Status codes', '200 OK            201 Created\n400 Bad request   401 Not signed in\n403 Not allowed   404 Not found\n429 Too many      500 Our fault', 'http'),
+    ],
+    pro: [
+      s('Pause before a retry', '// 1, 2 and 4 seconds, plus a little chance\nconst delay = (attempt) =>\n  1000 * 2 ** attempt + Math.random() * 500;'),
+      s('Add an index while people save data', 'CREATE INDEX CONCURRENTLY orders_by_customer\n  ON orders (customer_id, created_at DESC);', 'sql'),
+      s('Failure that a target allows in 30 days', '99%      7 hours 12 minutes\n99.9%    43 minutes\n99.99%   4 minutes', 'text'),
+      s('Update during an outage', 'Since 14:02, one in three payments has failed. We are going back to the last version. Next update at 14:45.', 'text'),
+      s('Decision record', '# 7. Title of the decision\n\nDate:\nStatus: proposed\n\n## Situation\n\n## Decision\n\n## Options\n\n## Consequences', 'text'),
+      s('Design document', '# Problem\n\n# Goals, with numbers\n\n# Not part of this\n\n# Proposal\n\n# Alternatives, including doing nothing\n\n# Risks, and how we notice them\n\n# Steps, with the scary part first', 'text'),
     ],
   },
   springboot: {

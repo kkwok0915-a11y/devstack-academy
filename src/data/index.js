@@ -1,4 +1,4 @@
-import { TIERS, TRACKS, PATHS } from './tracks.js';
+import { AFTER_PATHS, PATHS, TIERS, TRACKS, levelName } from './tracks.js';
 import { CORE_LESSONS } from './lessons/core.js';
 import { EXTRAS } from './lessons/extras.js';
 import { READING } from './lessons/reading.js';
@@ -7,11 +7,15 @@ import { WEB_LESSONS } from './lessons/web.js';
 import { REACT_LESSONS } from './lessons/react.js';
 import { NEXTJS_LESSONS } from './lessons/nextjs.js';
 import { GITHUB_LESSONS } from './lessons/github.js';
+import { CRAFT_LESSONS } from './lessons/senior-craft.js';
+import { SYSTEMS_LESSONS } from './lessons/senior-systems.js';
+import { PRODUCTION_LESSONS } from './lessons/senior-production.js';
+import { LEADERSHIP_LESSONS } from './lessons/senior-leadership.js';
 import { FLASHCARDS } from './cards.js';
 import { CHEAT_SHEETS } from './cheatsheets.js';
 import { PROJECTS } from './projects.js';
 
-export { TIERS, TRACKS, PATHS, FLASHCARDS, CHEAT_SHEETS, PROJECTS };
+export { AFTER_PATHS, CHEAT_SHEETS, FLASHCARDS, PATHS, PROJECTS, TIERS, TRACKS, levelName };
 
 // The core lessons use an older shape. Convert them, so that every screen
 // can rely on one format.
@@ -42,7 +46,17 @@ function fromCore(lesson) {
   };
 }
 
-const ADDED_LESSONS = [...SWIFT_LESSONS, ...WEB_LESSONS, ...REACT_LESSONS, ...NEXTJS_LESSONS, ...GITHUB_LESSONS];
+const ADDED_LESSONS = [
+  ...SWIFT_LESSONS,
+  ...WEB_LESSONS,
+  ...REACT_LESSONS,
+  ...NEXTJS_LESSONS,
+  ...GITHUB_LESSONS,
+  ...CRAFT_LESSONS,
+  ...SYSTEMS_LESSONS,
+  ...PRODUCTION_LESSONS,
+  ...LEADERSHIP_LESSONS,
+];
 
 function buildTrack(trackId) {
   const added = ADDED_LESSONS.filter((l) => l.trackId === trackId);
@@ -81,7 +95,7 @@ const checkpoints = TRACKS.flatMap((track) =>
     const size = Math.min(10, pool.length);
     return {
       id: `${track.id}-${tier.toLowerCase()}`, kind: 'checkpoint', trackId: track.id, tier,
-      title: `${track.name} ${tier} checkpoint`, pool: pool.map((x) => x.id), size, minutes: size, pass: PASS,
+      title: `${track.name}${track.stages ? ':' : ''} ${levelName(track, tier)} checkpoint`, pool: pool.map((x) => x.id), size, minutes: size, pass: PASS,
     };
   })
 );

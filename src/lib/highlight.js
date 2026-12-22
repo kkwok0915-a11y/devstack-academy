@@ -44,6 +44,14 @@ const JSX = [
   ['plain', /[\w$]+/y],
 ];
 
+// TypeScript is JavaScript with a few more words.
+const TS = [
+  ...JSX.slice(0, 2),
+  ['keyword', words('declare enum interface is keyof readonly type'), notAfterDot],
+  ['type', words('any boolean never number string unknown'), notAfterDot],
+  ...JSX.slice(2),
+];
+
 const JAVA = [
   ['comment', /\/\/.*|\/\*[\s\S]*?\*\//y],
   ['string', /"(?:\\.|[^"\\\n])*"/y],
@@ -95,15 +103,52 @@ const HTML = [
   ['plain', /[^\s<>="]+/y],
 ];
 
+const SQL = [
+  ['comment', /--.*/y],
+  ['string', /'[^'\n]*'/y],
+  ['number', /\d+(?:\.\d+)?/y],
+  [
+    'keyword',
+    words(`ADD ALTER ALWAYS ANALYZE AND AS BEGIN BETWEEN BY CHECK COLUMN COMMIT CONCURRENTLY CREATE
+      DEFAULT DELETE DESC DROP EXPLAIN FROM GENERATED GROUP HAVING IDENTITY INDEX INSERT INTO IS
+      JOIN KEY LEFT LIMIT NOT NULL ON OR ORDER PRIMARY REFERENCES ROLLBACK SELECT SET TABLE UNIQUE
+      UPDATE VALUES WHERE`),
+  ],
+  ['type', words('bigint integer text timestamptz')],
+  ['function', /[A-Za-z_]\w*(?=\()/y],
+  ['plain', /\w+/y],
+];
+
+const HTTP = [
+  ['comment', /# .*/y, startsWord],
+  ['keyword', /(?:GET|POST|PUT|PATCH|DELETE|HTTP\/[\d.]+)(?![\w-])/y, startsWord],
+  ['attribute', /^[A-Z][A-Za-z-]*(?=:)/my],
+  ['string', /"[^"\n]*"/y],
+  ['number', /\d+(?![\w-])/y, startsWord],
+  ['plain', /[^\s"{},]+/y],
+];
+
+// Documents: headings, and the marks at the start of a line.
+const TEXT = [
+  ['type', /^#{1,3} .*/my],
+  ['attribute', /^(?:[-+] |\d+\. |\d\d:\d\d )/my],
+  ['string', /`[^`\n]*`/y],
+  ['plain', /[^\s`]+/y],
+];
+
 const LANGUAGES = {
   swift: SWIFT,
   js: JSX,
   jsx: JSX,
+  ts: TS,
   java: JAVA,
   bash: BASH,
   yaml: YAML,
   css: CSS,
   html: HTML,
+  sql: SQL,
+  http: HTTP,
+  text: TEXT,
 };
 
 function readPiece(code, position, rules) {

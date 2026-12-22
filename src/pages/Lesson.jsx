@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { EXAMS, lessonsOf, trackById } from '../data/index.js';
+import { EXAMS, levelName, lessonsOf, trackById } from '../data/index.js';
 import { lessonAfter } from '../lib/progress.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
@@ -13,6 +13,8 @@ import Text from '../components/Text.jsx';
 import TrackLine from '../components/TrackLine.jsx';
 
 const STEP_NAMES = { read: 'Read', code: 'Code', practice: 'Practise', quiz: 'Quiz' };
+const stepName = (step, lesson) =>
+  step === 'code' && lesson.lang === 'text' ? 'Example' : STEP_NAMES[step];
 
 // The steps of the lesson, drawn as four stops on a line.
 function Steps({ lesson, steps, current, isDone }) {
@@ -47,7 +49,7 @@ function Steps({ lesson, steps, current, isDone }) {
                 >
                   {done && <Check className="size-4" strokeWidth={3} aria-label="Done" />}
                 </span>
-                <span className={active ? 'font-bold' : ''}>{STEP_NAMES[step]}</span>
+                <span className={active ? 'font-bold' : ''}>{stepName(step, lesson)}</span>
               </a>
             </li>
           );
@@ -109,10 +111,10 @@ function Reading({ lesson }) {
   );
 }
 
-function BuildIt({ children }) {
+function Challenge({ title, children }) {
   return (
     <section className="mt-12 border-t-4 border-line pt-5">
-      <h2 className="text-xl">Build it yourself</h2>
+      <h2 className="text-xl">{title}</h2>
       <p className="mt-2 max-w-[65ch]">
         <Text>{children}</Text>
       </p>
@@ -130,7 +132,8 @@ function whatIsNext(lesson, progress) {
     (exam) => exam.kind === 'checkpoint' && exam.trackId === lesson.trackId && exam.tier === lesson.tier
   );
   if (!progress.exams[checkpoint.id]?.passedOn) {
-    return { href: `#exam-${checkpoint.id}`, label: `${lesson.tier} checkpoint` };
+    const level = levelName(trackById[lesson.trackId], lesson.tier);
+    return { href: `#exam-${checkpoint.id}`, label: `${level} checkpoint` };
   }
   return after
     ? { href: lessonLink(after), label: `Next: ${after.title}` }
@@ -175,7 +178,7 @@ export default function Lesson({ lesson, step: requestedStep }) {
             <Bullet track={track} size="small" /> {track.name}
           </a>
           <span className="text-mute">
-            Lesson {lessons.indexOf(lesson) + 1} of {lessons.length}, {lesson.tier}
+            Lesson {lessons.indexOf(lesson) + 1} of {lessons.length}, {levelName(track, lesson.tier)}
           </span>
         </p>
         <PageTitle>{lesson.title}</PageTitle>
@@ -195,7 +198,9 @@ export default function Lesson({ lesson, step: requestedStep }) {
               onFinish={(right) => actions.finishQuiz(lesson.id, right)}
               next={whatIsNext(lesson, progress)}
             />
-            {lesson.challenge && <BuildIt>{lesson.challenge}</BuildIt>}
+            {lesson.challenge && (
+              <Challenge title={track.challengeTitle ?? 'Build it yourself'}>{lesson.challenge}</Challenge>
+            )}
           </>
         )}
 
@@ -213,7 +218,7 @@ export default function Lesson({ lesson, step: requestedStep }) {
             </button>
           ) : (
             <a href={lessonLink(lesson, steps[position + 1])} className="btn btn-main">
-              Next: {STEP_NAMES[steps[position + 1]]} <ArrowRight className="size-4" aria-hidden="true" />
+              Next: {stepName(steps[position + 1], lesson)} <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           )}
         </div>

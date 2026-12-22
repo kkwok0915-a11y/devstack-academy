@@ -1,57 +1,72 @@
-import { PATHS, lessonsOf, trackById } from '../data/index.js';
+import { AFTER_PATHS, PATHS, lessonsOf, trackById } from '../data/index.js';
 import { trackStats } from '../lib/progress.js';
 
-// The two learning paths, drawn like a metro map. Every dot on a line is a lesson.
-// points: the line itself. from, to: where the lesson dots begin and end.
-// label: the name of the track. titleEnd: the title of the next lesson must end before this.
+// The learning paths, drawn like a metro map. Every dot on a line is a lesson. Both paths
+// start on the GitHub line, and both lead to the line with the senior skills.
+// points: the line itself. from, to: where the lesson dots begin and end. label: the name of
+// the track. titleEnd: the title of the next lesson must end before this.
+// joins: the pieces that connect the end of each path with the senior skills.
 
 const WIDE = {
   className: 'hidden w-full overflow-visible lg:block',
-  viewBox: '27 22 1035 268',
+  viewBox: '27 22 1190 268',
+  smallText: 'text-[16.5px]',
   tracks: {
     github: {
-      points: [[40, 150], [330, 150]],
+      points: [[40, 150], [296, 150]],
       from: [40, 150],
-      to: [316, 150],
+      to: [282, 150],
       label: [30, 118],
-      titleEnd: 338,
+      titleEnd: 326,
     },
     react: {
-      points: [[330, 150], [400, 80], [730, 80]],
-      from: [424, 80],
-      to: [706, 80],
-      label: [414, 48],
-      titleEnd: 1050,
+      points: [[296, 150], [366, 80], [604, 80]],
+      from: [388, 80],
+      to: [588, 80],
+      label: [380, 48],
+      titleEnd: 832,
     },
     nextjs: {
-      points: [[730, 80], [1040, 80]],
-      from: [754, 80],
-      to: [990, 80],
-      label: [744, 48],
-      titleEnd: 1050,
+      points: [[604, 80], [808, 80]],
+      from: [624, 80],
+      to: [770, 80],
+      label: [617, 48],
+      titleEnd: 832,
     },
     swift: {
-      points: [[330, 150], [400, 220], [730, 220]],
-      from: [424, 220],
-      to: [706, 220],
-      label: [414, 188],
-      titleEnd: 1050,
+      points: [[296, 150], [366, 220], [604, 220]],
+      from: [388, 220],
+      to: [588, 220],
+      label: [380, 188],
+      titleEnd: 832,
     },
     swiftui: {
-      points: [[730, 220], [1040, 220]],
-      from: [754, 220],
-      to: [990, 220],
-      label: [744, 188],
-      titleEnd: 1050,
+      points: [[604, 220], [808, 220]],
+      from: [624, 220],
+      to: [770, 220],
+      label: [617, 188],
+      titleEnd: 832,
+    },
+    senior: {
+      points: [[878, 150], [1196, 150]],
+      from: [903, 150],
+      to: [1161, 150],
+      label: [894, 118],
+      titleEnd: 1210,
     },
   },
-  ends: { web: [1046, 80], ios: [1046, 220] },
+  joins: {
+    web: [[808, 80], [878, 150]],
+    ios: [[808, 220], [878, 150]],
+  },
+  ends: { web: [808, 80], ios: [808, 220], senior: [1196, 150] },
   stacked: false,
 };
 
 const TALL = {
   className: 'w-full max-w-sm overflow-visible lg:hidden',
-  viewBox: '0 0 340 560',
+  viewBox: '0 0 340 640',
+  smallText: 'text-[15px]',
   tracks: {
     github: { points: [[26, 26], [26, 186]], from: [26, 26], to: [26, 172], label: [50, 32] },
     react: { points: [[26, 186], [26, 370]], from: [26, 226], to: [26, 356], label: [50, 232] },
@@ -63,8 +78,19 @@ const TALL = {
       label: [212, 232],
     },
     swiftui: { points: [[188, 370], [188, 520]], from: [188, 384], to: [188, 486], label: [212, 390] },
+    senior: {
+      points: [[26, 570], [26, 608], [36, 618], [308, 618]],
+      from: [50, 618],
+      to: [281, 618],
+      label: [50, 596],
+      oneLine: true, // there is room for the number next to the name
+    },
   },
-  ends: { web: [26, 526], ios: [188, 526] },
+  joins: {
+    web: [[26, 526], [26, 570]],
+    ios: [[188, 526], [188, 550], [178, 560], [36, 560], [26, 570]],
+  },
+  ends: { web: [26, 526], ios: [188, 526], senior: [308, 618] },
   stacked: true,
 };
 
@@ -75,7 +101,23 @@ function spotOf(lesson, { from, to }) {
   return [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
 }
 
-function TrackSegment({ track, shape, stats, progress, nextId, stacked }) {
+function Line({ points, ...props }) {
+  return (
+    <polyline
+      points={points.join(' ')}
+      fill="none"
+      strokeWidth="14"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      {...props}
+    />
+  );
+}
+
+function TrackSegment({ id, layout, progress, nextId }) {
+  const track = trackById[id];
+  const shape = layout.tracks[id];
+  const stats = trackStats(progress, id);
   const [labelX, labelY] = shape.label;
   const left = Math.min(labelX, shape.from[0]) - 10;
   const top = Math.min(labelY - 24, shape.from[1] - 20);
@@ -91,13 +133,9 @@ function TrackSegment({ track, shape, stats, progress, nextId, stacked }) {
     >
       {/* An invisible area around the name and the line makes the track easy to click and tap. */}
       <rect x={left} y={top} width={right - left} height={bottom - top} fill="transparent" />
-      <polyline
-        points={shape.points.join(' ')}
-        fill="none"
+      <Line
+        points={shape.points}
         stroke="var(--line)"
-        strokeWidth="14"
-        strokeLinejoin="round"
-        strokeLinecap="round"
         className="transition-[stroke-width] group-hover:[stroke-width:18]"
       />
       {lessonsOf(track.id).map((lesson) => {
@@ -109,7 +147,7 @@ function TrackSegment({ track, shape, stats, progress, nextId, stacked }) {
             key={lesson.id}
             cx={x}
             cy={y}
-            r={isNext ? 8 : done ? 5.5 : 2.5}
+            r={isNext ? 8 : done ? 4.8 : 2.5}
             fill="var(--ground)"
             stroke={isNext ? 'var(--ink)' : 'none'}
             strokeWidth="4"
@@ -119,9 +157,9 @@ function TrackSegment({ track, shape, stats, progress, nextId, stacked }) {
       <text x={labelX} y={labelY} fill="var(--ink)" className="text-[21px] font-bold group-hover:underline">
         {track.name}
         <tspan
-          {...(stacked ? { x: labelX, dy: 20 } : { dx: 10 })}
+          {...(layout.stacked && !shape.oneLine ? { x: labelX, dy: 20 } : { dx: 10 })}
           fill="var(--mute)"
-          className="text-[15px] font-normal"
+          className={`${layout.smallText} font-normal`}
         >
           {stats.done} of {stats.total}
         </tspan>
@@ -130,33 +168,36 @@ function TrackSegment({ track, shape, stats, progress, nextId, stacked }) {
   );
 }
 
-function Certification({ path, position: [x, y], passed, stacked }) {
+// The exam at the end of a line. The text sits above the circle, or next to it.
+function LastStop({ examId, name, text, position: [x, y], progress, beside = false }) {
+  const passed = Boolean(progress.exams[examId]?.passedOn);
   return (
-    <a href={`#exam-${path.exam}`} className="group" aria-label={`${path.name} certification exam`}>
+    <a href={`#exam-${examId}`} className="group" aria-label={name}>
       <circle cx={x} cy={y} r="13" fill={passed ? 'var(--ink)' : 'var(--ground)'} stroke="var(--ink)" strokeWidth="6" />
       <text
-        x={stacked ? x + 24 : x + 14}
-        y={stacked ? y + 6 : y - 30}
-        textAnchor={stacked ? 'start' : 'end'}
+        x={beside ? x + 24 : x + 14}
+        y={beside ? y + 6 : y - 28}
+        textAnchor={beside ? 'start' : 'end'}
         fill="var(--ink)"
         className="text-[17px] font-bold group-hover:underline"
       >
-        {stacked ? 'Certification' : 'Certification exam'}
+        {text}
       </text>
     </a>
   );
 }
 
 // A pulsing ring around the next lesson, with its title when there is room for it.
-function NextStop({ lesson, shape, withTitle }) {
+function NextStop({ lesson, layout }) {
+  const shape = layout.tracks[lesson.trackId];
   const [x, y] = spotOf(lesson, shape);
   // Keep the title near its dot, but inside the map and clear of the other lines.
-  const titleX = Math.max(30, Math.min(x - 12, shape.titleEnd - lesson.title.length * 8));
+  const titleX = Math.max(30, Math.min(x - 12, shape.titleEnd - lesson.title.length * 8.8));
   return (
     <g pointerEvents="none">
       <circle cx={x} cy={y} r="16" fill="none" stroke="var(--ink)" strokeWidth="3" className="next-stop" />
-      {withTitle && (
-        <text y={y + 38} fill="var(--ink)" className="text-[15px]">
+      {!layout.stacked && (
+        <text y={y + 38} fill="var(--ink)" className={layout.smallText}>
           <tspan x={titleX} fill="var(--mute)">
             Next stop
           </tspan>
@@ -170,47 +211,39 @@ function NextStop({ lesson, shape, withTitle }) {
 }
 
 function Drawing({ layout, progress, next }) {
-  const { stacked } = layout;
+  const segment = (id) => (
+    <TrackSegment key={id} id={id} layout={layout} progress={progress} nextId={next?.id} />
+  );
 
   return (
     <svg viewBox={layout.viewBox} role="group" aria-label="Map of the learning paths" className={layout.className}>
+      {segment(AFTER_PATHS)}
+      <LastStop
+        examId={`${AFTER_PATHS}-final`}
+        name="Senior skills final exam"
+        text={layout.stacked ? 'Exam' : 'Final exam'}
+        position={layout.ends.senior}
+        progress={progress}
+      />
       {Object.values(PATHS).map((path) => {
         const otherPathChosen = progress.path !== null && progress.path !== path.id;
         return (
           <g key={path.id} opacity={otherPathChosen ? 0.35 : 1}>
-            {path.tracks
-              .filter((id) => id !== 'github')
-              .map((id) => (
-                <TrackSegment
-                  key={id}
-                  track={trackById[id]}
-                  shape={layout.tracks[id]}
-                  stats={trackStats(progress, id)}
-                  progress={progress}
-                  nextId={next?.id}
-                  stacked={stacked}
-                />
-              ))}
-            <Certification
-              path={path}
+            <Line points={layout.joins[path.id]} stroke={`var(--t-${AFTER_PATHS})`} />
+            {path.tracks.filter((id) => id !== 'github').map(segment)}
+            <LastStop
+              examId={path.exam}
+              name={`${path.name} certification exam`}
+              text={layout.stacked ? 'Certification' : 'Exam'}
               position={layout.ends[path.id]}
-              passed={Boolean(progress.exams[path.exam]?.passedOn)}
-              stacked={stacked}
+              progress={progress}
+              beside={layout.stacked}
             />
           </g>
         );
       })}
-      <TrackSegment
-        track={trackById.github}
-        shape={layout.tracks.github}
-        stats={trackStats(progress, 'github')}
-        progress={progress}
-        nextId={next?.id}
-        stacked={stacked}
-      />
-      {next && layout.tracks[next.trackId] && (
-        <NextStop lesson={next} shape={layout.tracks[next.trackId]} withTitle={!stacked} />
-      )}
+      {segment('github')}
+      {next && layout.tracks[next.trackId] && <NextStop lesson={next} layout={layout} />}
     </svg>
   );
 }

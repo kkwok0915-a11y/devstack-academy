@@ -1,4 +1,5 @@
 import {
+  AFTER_PATHS,
   FLASHCARDS,
   LESSONS,
   PATHS,
@@ -40,12 +41,14 @@ export const XP = {
   card: 5,
 };
 
+// One path with its exams gives about 5,000 XP, and the senior skills about 2,700.
 const LEVELS = [
   { title: 'Novice', from: 0 },
   { title: 'Apprentice', from: 300 },
   { title: 'Developer', from: 1200 },
-  { title: 'Senior Engineer', from: 2800 },
-  { title: 'Staff Architect', from: 5000 },
+  { title: 'Experienced Developer', from: 3500 },
+  { title: 'Senior Engineer', from: 7000 },
+  { title: 'Staff Architect', from: 10500 },
 ];
 
 // ---------------- Loading and saving ----------------
@@ -191,13 +194,13 @@ export function trackStats(progress, trackId) {
 }
 
 // Where "Continue" leads: the lesson you left open, then the rest of that track,
-// then the rest of your path.
+// then the rest of your path, and the senior skills at the end.
 export function nextLesson(progress) {
   const last = lessonById[progress.last];
   if (last && !progress.lessons.includes(last.id)) return last;
 
   const tracks = progress.path
-    ? PATHS[progress.path].tracks
+    ? [...PATHS[progress.path].tracks, AFTER_PATHS]
     : TRACKS.filter((track) => !track.extra).map((track) => track.id);
 
   for (const trackId of last ? [last.trackId, ...tracks] : tracks) {

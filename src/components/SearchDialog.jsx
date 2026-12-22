@@ -1,5 +1,5 @@
 import { useDeferredValue, useRef, useState } from 'react';
-import { LESSONS, TRACKS, trackById } from '../data/index.js';
+import { LESSONS, TRACKS, levelName, trackById } from '../data/index.js';
 import { lessonLink } from '../lib/router.js';
 import Bullet from './Bullet.jsx';
 import Dialog from './Dialog.jsx';
@@ -21,7 +21,7 @@ const ENTRIES = [
       lesson.title,
       lesson.summary,
       trackById[lesson.trackId].name,
-      lesson.tier,
+      levelName(trackById[lesson.trackId], lesson.tier),
       ...lesson.read.map((block) => (typeof block === 'string' ? block : `${block.h} ${block.p}`)),
       ...lesson.keyPoints,
       lesson.code,

@@ -1,5 +1,5 @@
 import { Printer } from 'lucide-react';
-import { PATHS, TIERS, trackById } from '../data/index.js';
+import { PATHS, TIERS, levelName, trackById } from '../data/index.js';
 import { isEmbedded } from '../lib/browser.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
@@ -12,7 +12,7 @@ const asDate = (iso) =>
 function Route({ exam, tracks }) {
   const stops = exam.pathId
     ? tracks.map((track) => ({ name: track.name, track }))
-    : TIERS.map((tier) => ({ name: tier, track: tracks[0] }));
+    : TIERS.map((tier) => ({ name: levelName(tracks[0], tier), track: tracks[0] }));
   return (
     <ol className="flex">
       {stops.map(({ name, track }) => (

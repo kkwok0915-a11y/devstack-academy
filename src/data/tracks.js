@@ -1,6 +1,10 @@
 export const TIERS = ['Beginner', 'Intermediate', 'Advanced', 'Pro'];
 
-// Two learning paths share GitHub as their first stop. Backend tracks are optional.
+// A track can give its four levels names of its own, in `stages`.
+export const levelName = (track, tier) => track.stages?.[TIERS.indexOf(tier)].name ?? tier;
+
+// Both learning paths start with GitHub and lead to the senior skills. Backend tracks are optional.
+export const AFTER_PATHS = 'senior';
 export const PATHS = {
   web: { id: 'web', name: 'Web path', goal: 'Websites and web apps', summary: 'Build websites and web apps.', tracks: ['github', 'react', 'nextjs'], exam: 'path-web' },
   ios: { id: 'ios', name: 'iOS path', goal: 'iPhone and iPad apps', summary: 'Build iPhone and iPad apps.', tracks: ['github', 'swift', 'swiftui'], exam: 'path-ios' },
@@ -48,6 +52,21 @@ export const TRACKS = [
     primer: 'You describe how your interface looks for a given state, and SwiftUI keeps the screen up to date. Views are small structs, which are cheap to create and easy to combine. You need a Mac with Xcode to run these examples.',
     pillars: ['Views are lightweight structs, not long-lived objects.', 'State has one owner, and other views borrow it.', 'Swift 6 checks that your interface code is thread-safe.'],
     needs: 'Swift, up to "Closures". A Mac with Xcode.',
+  },
+  {
+    id: 'senior', name: 'Senior skills', code: 'Sr', lang: 'js',
+    description: 'What the other tracks leave out: databases, security, architecture, running software and leading people.',
+    headline: 'From writing code to owning the result',
+    primer: 'Knowing a framework well makes you a good developer. A senior role asks for more: code that others can change, systems that keep running and decisions that people can follow. These lessons work for websites and for iPhone apps. The examples use JavaScript and SQL.',
+    pillars: ['Own the problem, not only the ticket.', 'Every choice has a price, so say what it is.', 'Help the whole team get better.'],
+    needs: 'One finished path, or a few projects of your own. If you come from Swift, read the three JavaScript lessons in the React track first.',
+    stages: [
+      { name: 'Craft', summary: 'Write code that other people can change.' },
+      { name: 'Systems', summary: 'Understand everything behind the screen.' },
+      { name: 'Production', summary: 'Keep software fast, safe and running.' },
+      { name: 'Leadership', summary: 'Plan, decide and help others grow.' },
+    ],
+    challengeTitle: 'Do it for real',
   },
   {
     id: 'springboot', name: 'Spring Boot', code: 'Sb', lang: 'java', extra: true,

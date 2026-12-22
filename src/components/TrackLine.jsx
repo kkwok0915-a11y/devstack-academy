@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { EXAMS, TIERS, lessonsOf } from '../data/index.js';
+import { EXAMS, TIERS, levelName, lessonsOf } from '../data/index.js';
 import { lessonLink } from '../lib/router.js';
 
 // One stop on the vertical line of a track.
@@ -46,14 +46,16 @@ function ExamMark({ passed }) {
 export default function TrackLine({ track, progress, currentId = null, compact = false }) {
   const lessons = lessonsOf(track.id);
 
-  return TIERS.map((tier) => {
+  return TIERS.map((tier, level) => {
+    const name = levelName(track, tier);
     const inTier = lessons.filter((lesson) => lesson.tier === tier);
     const exam = EXAMS.find((e) => e.kind === 'checkpoint' && e.trackId === track.id && e.tier === tier);
     const result = progress.exams[exam.id];
 
     return (
       <section key={tier} className={compact ? 'mt-5 first:mt-0' : 'mt-10 first:mt-0'}>
-        <h3 className={compact ? 'mb-1 text-base' : 'mb-2 text-xl'}>{tier}</h3>
+        <h3 className={compact ? 'mb-1 text-base' : 'mb-2 text-xl'}>{name}</h3>
+        {track.stages && !compact && <p className="mb-2">{track.stages[level].summary}</p>}
         <ol>
           {inTier.map((lesson, i) => {
             const current = lesson.id === currentId;
@@ -91,7 +93,7 @@ export default function TrackLine({ track, progress, currentId = null, compact =
               href={`#exam-${exam.id}`}
               className={`font-semibold hover:underline ${compact ? 'text-[0.9375rem] leading-snug' : 'text-lg'}`}
             >
-              {tier} checkpoint
+              {name} checkpoint
             </a>
             {!compact && (
               <p className="text-mute">

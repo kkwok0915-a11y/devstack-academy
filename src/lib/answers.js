@@ -8,10 +8,11 @@ export const BLANK = /⟦([^⟧]*)⟧/g;
 
 export const acceptedAnswers = (blank) => blank.split('¦');
 
-export function isRightAnswer(typed, accepted, { sameQuotes = false } = {}) {
+export function isRightAnswer(typed, accepted, { sameQuotes = false, anyCase = false } = {}) {
   const simplify = (text) => {
     const plain = straighten(text).replace(/\s+/g, ' ').replace(/\s*([^\w\s])\s*/g, '$1');
-    return sameQuotes ? plain.replace(/"/g, "'") : plain;
+    const cased = anyCase ? plain.toLowerCase() : plain;
+    return sameQuotes ? cased.replace(/"/g, "'") : cased;
   };
   return accepted.some((answer) => simplify(answer) === simplify(typed));
 }

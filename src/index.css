@@ -24,6 +24,7 @@
   --t-nextjs: #2a2f35;
   --t-swift: #c43f0c;
   --t-swiftui: #ad2067;
+  --t-senior: #00706a;
   --t-springboot: #2c7a35;
   --t-nodejs: #5e6d00;
   --on-line: #ffffff;
@@ -56,6 +57,7 @@
     --t-nextjs: #dfe3e6;
     --t-swift: #ff9159;
     --t-swiftui: #f486b8;
+    --t-senior: #4fd0c4;
     --t-springboot: #82cd8a;
     --t-nodejs: #bccd4f;
     --on-line: #17191c;
@@ -252,6 +254,17 @@
     padding-inline-start: 1.25em;
   }
   .code-short .code-line::before {
+    display: none;
+  }
+  /* Documents: long lines wrap, and there are no line numbers */
+  .code-text .code-lines {
+    width: auto;
+    white-space: pre-wrap;
+  }
+  .code-text .code-line {
+    padding-inline-start: 1.25em;
+  }
+  .code-text .code-line::before {
     display: none;
   }
 

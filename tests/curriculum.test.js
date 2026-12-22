@@ -80,6 +80,18 @@ test('JavaScript solutions pass their tests', async () => {
   }
 });
 
+test('every situation has a strongest choice, others to compare, and a result for each', () => {
+  for (const { id, exercise } of withExercise('decide')) {
+    assert.ok(exercise.steps.length >= 3, id);
+    for (const { situation, choices } of exercise.steps) {
+      const texts = choices.map((choice) => choice.text);
+      assert.ok(situation && choices.length >= 3, `${id}: ${situation}`);
+      assert.equal(new Set(texts).size, texts.length, `${id}: ${situation}`);
+      for (const { text, result } of choices) assert.ok(text && result, `${id}: ${situation}`);
+    }
+  }
+});
+
 test('every exam has enough questions', () => {
   for (const exam of EXAMS) {
     assert.ok(exam.size >= 5 && exam.pool.length >= exam.size, exam.id);

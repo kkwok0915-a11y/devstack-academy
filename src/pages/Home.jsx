@@ -1,6 +1,6 @@
 import { ArrowRight, Check } from 'lucide-react';
-import { PATHS, TRACKS, examById, trackById } from '../data/index.js';
-import { lessonCount, nextLesson, trackStats } from '../lib/progress.js';
+import { AFTER_PATHS, PATHS, TIERS, TRACKS, examById, lessonsOf, trackById } from '../data/index.js';
+import { allLessonsDone, lessonCount, nextLesson, trackStats } from '../lib/progress.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
@@ -36,18 +36,26 @@ function PathChoice() {
 
 function Continue({ next }) {
   const { progress } = useProgress();
+  const path = PATHS[progress.path ?? 'web'];
+  const isPassed = (examId) => Boolean(progress.exams[examId]?.passedOn);
+
   if (!next) {
-    const path = PATHS[progress.path ?? 'web'];
+    const examId = [path.exam, `${AFTER_PATHS}-final`].find((id) => !isPassed(id));
     return (
       <div>
-        <p className="mb-2">You finished every lesson here. One thing is left.</p>
-        <a href={`#exam-${path.exam}`} className="btn btn-main">
-          Take the {path.name} certification <ArrowRight className="size-4" aria-hidden="true" />
+        <p className="mb-2">
+          You finished every lesson here{examId ? '. There is still an exam to pass.' : ', and passed the exams.'}
+        </p>
+        <a href={examId ? `#exam-${examId}` : '#progress'} className="btn btn-main">
+          {examId ? examById[examId].title : 'See your certificates'}
+          <ArrowRight className="size-4" aria-hidden="true" />
         </a>
       </div>
     );
   }
 
+  const examIsOpen =
+    progress.path && !isPassed(path.exam) && path.tracks.every((id) => allLessonsDone(progress, id));
   const isNew = progress.lessons.length === 0 && !progress.last;
   return (
     <div>
@@ -63,6 +71,14 @@ function Continue({ next }) {
         </span>
         <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
       </a>
+      {examIsOpen && (
+        <p className="mt-3">
+          You finished the lessons of the {path.name}.{' '}
+          <a href={`#exam-${path.exam}`} className="link">
+            Take the certification exam
+          </a>
+        </p>
+      )}
     </div>
   );
 }
@@ -130,10 +146,55 @@ function PathColumn({ path }) {
   );
 }
 
+// Both paths lead here. The four levels show what a senior role needs besides a framework.
+function SeniorSkills() {
+  const { progress } = useProgress();
+  const track = trackById[AFTER_PATHS];
+  const lessons = lessonsOf(track.id);
+  return (
+    <section className="border-y border-rule" style={{ '--line': `var(--t-${track.id})` }}>
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <h2 className="text-2xl">After your path: what makes a senior developer</h2>
+        <p className="mt-2 max-w-3xl text-lg">
+          Knowing a framework is only one part of a senior role. Both paths lead to these {lessons.length}{' '}
+          lessons about the rest: design, databases, security, running software and working with people.
+        </p>
+        <ol className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {track.stages.map((stage, level) => (
+            <li key={stage.name} className="border-t-8 border-line pt-3">
+              <h3 className="text-xl">{stage.name}</h3>
+              <p className="mt-1 text-mute">{stage.summary}</p>
+              <ul className="mt-4 space-y-2">
+                {lessons
+                  .filter((lesson) => lesson.tier === TIERS[level])
+                  .map((lesson) => (
+                    <li key={lesson.id} className="flex gap-2">
+                      {progress.lessons.includes(lesson.id) ? (
+                        <Check className="mt-1 size-4 shrink-0" strokeWidth={3} aria-label="Finished" />
+                      ) : (
+                        <span className="mx-1 mt-[0.6em] size-2 shrink-0 rounded-full bg-line" aria-hidden="true" />
+                      )}
+                      <a href={lessonLink(lesson)} className="hover:underline">
+                        {lesson.title}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+        <a href={`#track-${track.id}`} className="btn btn-main mt-10">
+          See the whole track <ArrowRight className="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
 const STEPS = [
   ['Read', 'The idea in plain words, and the mistake most people make with it.'],
-  ['Code', 'A working example, explained line by line. You can edit and run the HTML, CSS and JavaScript basics.'],
-  ['Practise', 'Fill in missing code, use Git in a practice terminal, or write a function that is tested for you.'],
+  ['Code', 'A working example, explained line by line. You can edit and run many of them on the page.'],
+  ['Practise', 'Fill in missing code, use Git in a practice terminal, write a function that is tested for you, or decide what to do in a real situation.'],
   ['Quiz', 'Three questions, with the reason behind each answer. Get two right to finish the lesson.'],
 ];
 
@@ -149,8 +210,9 @@ export default function Home() {
             Learn to build websites and iPhone apps, from zero to pro
           </PageTitle>
           <p className="mt-4 max-w-2xl text-lg">
-            {lessonCount} short lessons on GitHub, React, Next.js, Swift and SwiftUI. You read, study real
-            code, practise it yourself and take a quiz. Exams tell you when you are ready to move on.
+            {lessonCount} short lessons on GitHub, React, Next.js, Swift and SwiftUI, and on the skills that
+            make a senior developer. You read, study real examples, practise and take a quiz. Exams tell
+            you when you are ready to move on.
           </p>
         </div>
         <div className="mt-8 flex flex-col gap-7 md:row-start-2 lg:row-start-auto lg:mt-0 lg:justify-end">
@@ -191,7 +253,9 @@ export default function Home() {
         ))}
       </div>
 
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <SeniorSkills />
+
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <h2 className="text-2xl">Optional: backend tracks</h2>
         <ul className="mt-6 grid gap-x-16 gap-y-6 md:grid-cols-2">
           {TRACKS.filter((track) => track.extra).map((track) => (

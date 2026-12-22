@@ -1,7 +1,15 @@
 // Checks the logic behind exams, progress and answers. Run it with: npm test
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EXAMS, examById, lessonById, questionById } from '../src/data/index.js';
+import {
+  AFTER_PATHS,
+  EXAMS,
+  PATHS,
+  examById,
+  lessonById,
+  lessonsOf,
+  questionById,
+} from '../src/data/index.js';
 import { isRightAnswer } from '../src/lib/answers.js';
 import { gradeAttempt, startAttempt } from '../src/lib/exam.js';
 import { EMPTY, levelOf, nextLesson, readBackup, xpOf } from '../src/lib/progress.js';
@@ -61,9 +69,20 @@ test('levels and the next lesson follow your progress', () => {
   assert.equal(nextLesson({ ...EMPTY, last: 'sf-1', lessons: ['sf-1'] }), lessonById['sf-2']);
 });
 
+test('both paths lead to the senior skills', () => {
+  for (const path of Object.values(PATHS)) {
+    const lessons = path.tracks.flatMap((id) => lessonsOf(id)).map((lesson) => lesson.id);
+    assert.equal(nextLesson({ ...EMPTY, path: path.id, lessons }), lessonsOf(AFTER_PATHS)[0]);
+
+    const all = [...lessons, ...lessonsOf(AFTER_PATHS).map((lesson) => lesson.id)];
+    assert.equal(nextLesson({ ...EMPTY, path: path.id, lessons: all }), null);
+  }
+});
+
 test('small differences in typed answers are forgiven', () => {
   assert.ok(isRightAnswer(' s+1 ', ['s + 1']));
   assert.ok(isRightAnswer('“use client”', ["'use client'"], { sameQuotes: true }));
   assert.ok(!isRightAnswer("'Finale'", ['"Finale"']));
   assert.ok(!isRightAnswer('Let', ['let']));
+  assert.ok(isRightAnswer('primary key', ['PRIMARY KEY'], { anyCase: true }));
 });
