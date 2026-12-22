@@ -1,0 +1,23 @@
+name: Check examples (temporary)
+on:
+  push:
+    branches: [check-examples]
+permissions:
+  contents: read
+jobs:
+  swift:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sw_vers; ls /Applications | grep -i xcode; xcodebuild -version; swift --version; xcrun --sdk iphonesimulator --show-sdk-version; node --version
+          swift verify/swift/probe.swift 2>&1 || true
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          docker --version; java -version 2>&1; ls /usr/lib/jvm; mvn -version; psql --version; node --version
+          docker pull -q eclipse-temurin:25-jre; docker pull -q node:26-slim; docker pull -q postgres:18; docker pull -q postgres:19 || true; docker images
