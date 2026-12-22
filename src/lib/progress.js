@@ -1,5 +1,4 @@
 import {
-  AFTER_PATHS,
   FLASHCARDS,
   LESSONS,
   PATHS,
@@ -23,7 +22,7 @@ export const EMPTY = {
   exams: {}, // exam id -> { best, attempts, passedOn }
   cards: [], // ids of flashcards you know
   steps: {}, // track id -> finished project steps
-  path: null, // 'web', 'ios' or null
+  path: null, // 'web', 'ios', 'backend' or null
   last: null, // the lesson you opened most recently
   name: '', // shown on certificates
   theme: null, // 'light', 'dark' or null to follow the device
@@ -41,7 +40,8 @@ export const XP = {
   card: 5,
 };
 
-// One path with its exams gives about 5,000 XP, and the senior skills about 2,700.
+// A path with its exams gives 5,000 to 6,000 XP, "Mobile + backend" about 2,100, and the senior
+// skills about 2,700.
 const LEVELS = [
   { title: 'Novice', from: 0 },
   { title: 'Apprentice', from: 300 },
@@ -193,19 +193,40 @@ export function trackStats(progress, trackId) {
   };
 }
 
-// Where "Continue" leads: the lesson you left open, then the rest of that track,
-// then the rest of your path, and the senior skills at the end.
+// The lessons that a track builds on, and that you have not finished yet.
+// Once you have started the track itself, you no longer need them.
+export function openPreparation(progress, trackId) {
+  if (trackStats(progress, trackId).done > 0) return [];
+  const ids = trackById[trackId].prepare ?? [];
+  return ids.filter((id) => !progress.lessons.includes(id)).map((id) => lessonById[id]);
+}
+
+// The tracks of your path and those after it, or all of them if you have not chosen one.
+const tracksFor = (progress) =>
+  progress.path
+    ? [...PATHS[progress.path].tracks, ...PATHS[progress.path].then]
+    : TRACKS.map((track) => track.id);
+
+// Some lessons of another track only prepare you for your path.
+export function isPreparation(progress, lesson) {
+  const tracks = tracksFor(progress);
+  return (
+    !tracks.includes(lesson.trackId) &&
+    tracks.some((trackId) => trackById[trackId].prepare?.includes(lesson.id))
+  );
+}
+
+// Where "Continue" leads: the lesson you left open, then the rest of that track, then the
+// rest of your path, and at the end the tracks that come after it.
 export function nextLesson(progress) {
   const last = lessonById[progress.last];
   if (last && !progress.lessons.includes(last.id)) return last;
 
-  const tracks = progress.path
-    ? [...PATHS[progress.path].tracks, AFTER_PATHS]
-    : TRACKS.filter((track) => !track.extra).map((track) => track.id);
-
-  for (const trackId of last ? [last.trackId, ...tracks] : tracks) {
+  const tracks = tracksFor(progress);
+  const goOn = last && !isPreparation(progress, last);
+  for (const trackId of goOn ? [last.trackId, ...tracks] : tracks) {
     const { next } = trackStats(progress, trackId);
-    if (next) return next;
+    if (next) return openPreparation(progress, trackId)[0] ?? next;
   }
   return null;
 }

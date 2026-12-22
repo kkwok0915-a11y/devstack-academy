@@ -14,7 +14,7 @@ export const PATHS = {
     tracks: ['github', 'swift', 'swiftui'], then: ['mobile', 'senior'], exam: 'path-ios',
   },
   backend: {
-    id: 'backend', name: 'Backend path', goal: 'Servers and APIs', summary: 'Build the servers behind websites and apps.',
+    id: 'backend', name: 'Backend path', goal: 'Servers and APIs', summary: 'Build servers and APIs.',
     tracks: ['github', 'nodejs', 'springboot'], then: ['mobile', 'senior'], exam: 'path-backend',
   },
 };

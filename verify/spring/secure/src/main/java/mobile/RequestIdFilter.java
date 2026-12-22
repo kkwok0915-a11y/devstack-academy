@@ -35,6 +35,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class RequestIdFilter extends OncePerRequestFilter {
 
+  private static final Logger log = LoggerFactory.getLogger(RequestIdFilter.class);
+
   @Override
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -48,6 +50,9 @@ class RequestIdFilter extends OncePerRequestFilter {
     MDC.put("requestId", id);
     try {
       chain.doFilter(request, response);
+    } catch (Exception error) {
+      log.error("The request failed", error);
+      throw error;
     } finally {
       MDC.remove("requestId");
     }

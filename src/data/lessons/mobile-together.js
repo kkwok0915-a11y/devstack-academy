@@ -108,9 +108,9 @@ async function ask(path, req) {
     signal: AbortSignal.timeout(2000),
   }).catch(() => null);
 
-  if (!response) throw new Problem(504, 'no_answer', \`\${path} did not answer in time\`);
+  if (!response) throw new Problem(504, 'no_answer', \`No answer: \${path}\`);
   if (!response.ok) {
-    throw new Problem(response.status, 'refused', \`\${path} answered \${response.status}\`);
+    throw new Problem(response.status, 'refused', \`Refused: \${path}\`);
   }
   return response.json();
 }
@@ -124,9 +124,10 @@ app.get('/home', async (req, res) => {
   // Without the lists, there is nothing to show
   if (lists.status === 'rejected') throw lists.reason;
 
+  const short = ({ id, name, openItems }) => ({ id, name, openItems });
   res.json({
-    lists: lists.value.lists.map(({ id, name, openItems }) => ({ id, name, openItems })),
-    offers: offers.status === 'fulfilled' ? offers.value.offers.slice(0, 5) : null,
+    lists: lists.value.lists.map(short),
+    offers: offers.value?.offers.slice(0, 5) ?? null,
   });
 });`,
         notes: [
@@ -142,7 +143,8 @@ app.get('/home', async (req, res) => {
 class ListsController {
 
   record ListSummary(
-      long id, String name, int openItems, String ownerId, Instant createdAt) {}
+      long id, String name, int openItems,
+      String ownerId, Instant createdAt) {}
   record ListsResponse(List<ListSummary> lists) {}
 
   private final ListService service;
@@ -271,13 +273,14 @@ struct UpdateGate<Content: View>: View {
 
   private func isOlder(than minimum: String) -> Bool {
     let key = "CFBundleShortVersionString"
-    let installed = Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "0"
+    let value = Bundle.main.object(forInfoDictionaryKey: key)
+    let installed = value as? String ?? "0"
     return installed.compare(minimum, options: .numeric) == .orderedAscending
   }
 }`,
         notes: [
           ['info = try? await api.send("app-info")', 'Without a connection, the app simply goes on. This check must never lock anybody out by accident.'],
-          ['options: .numeric', 'Compares 1.10 and 1.9 as people do: 1.10 is newer.'],
+          ['options: .numeric', 'Compares 1.10 and 1.9 as people do: 1.10 is newer. Always write the same number of parts, because 2.3 counts as older than 2.3.0.'],
           ['let features: [String: Bool]', 'The switches. A feature that is not in the list counts as off.'],
         ],
       },
@@ -426,7 +429,8 @@ const journey = new AsyncLocalStorage();
 
 // Every line is JSON, and contains the id by itself
 export function log(message, details = {}) {
-  const line = { time: new Date(), requestId: journey.getStore(), message, ...details };
+  const requestId = journey.getStore();
+  const line = { time: new Date(), requestId, message, ...details };
   console.log(JSON.stringify(line));
 }
 
@@ -439,7 +443,8 @@ export function followRequest(req, res, next) {
   journey.run(req.id, () => {
     res.on('finish', () => {
       const ms = Math.round(performance.now() - start);
-      log('answered', { method: req.method, path: req.path, status: res.statusCode, ms });
+      const { method, path } = req;
+      log('answered', { method, path, status: res.statusCode, ms });
     });
     next();
   });
@@ -458,11 +463,14 @@ export function followRequest(req, res, next) {
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class RequestIdFilter extends OncePerRequestFilter {
 
-  private static final Logger log = LoggerFactory.getLogger(RequestIdFilter.class);
+  private static final Logger log =
+      LoggerFactory.getLogger(RequestIdFilter.class);
 
   @Override
   protected void doFilterInternal(
-      HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+      HttpServletRequest request,
+      HttpServletResponse response,
+      FilterChain chain)
       throws ServletException, IOException {
 
     String id = Optional.ofNullable(request.getHeader("X-Request-ID"))
@@ -533,7 +541,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const get = (path, token) =>
-  fetch(process.env.BASE_URL + path, { headers: { Authorization: \`Bearer \${token}\` } });
+  fetch(process.env.BASE_URL + path, {
+    headers: { Authorization: \`Bearer \${token}\` },
+  });
 
 test('sends the items of a list as the contract says', async () => {
   const response = await get('/lists/7/items', process.env.MIAS_TOKEN);
@@ -571,17 +581,20 @@ import Testing
 
 // Catches every request, so no test needs a network
 nonisolated final class FakeNetwork: URLProtocol {
-  nonisolated(unsafe) static var answer: (status: Int, body: String) = (200, "{}")
+  nonisolated(unsafe) static var answer = (status: 200, body: "{}")
 
   override class func canInit(with request: URLRequest) -> Bool { true }
-  override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+  override class func canonicalRequest(
+    for request: URLRequest
+  ) -> URLRequest { request }
   override func stopLoading() {}
 
   override func startLoading() {
     let response = HTTPURLResponse(
       url: request.url!, statusCode: Self.answer.status,
       httpVersion: nil, headerFields: nil)!
-    client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+    client?.urlProtocol(
+      self, didReceive: response, cacheStoragePolicy: .notAllowed)
     client?.urlProtocol(self, didLoad: Data(Self.answer.body.utf8))
     client?.urlProtocolDidFinishLoading(self)
   }
@@ -594,15 +607,17 @@ struct ShoppingStoreTests {
   init() {
     let settings = URLSessionConfiguration.ephemeral
     settings.protocolClasses = [FakeNetwork.self]
-    let session = URLSession(configuration: settings)
-    let api = APIClient(baseURL: URL(string: "https://test")!, session: session)
+    let api = APIClient(
+      baseURL: URL(string: "https://test")!,
+      session: URLSession(configuration: settings))
     store = ShoppingStore(api: api, listId: 7)
   }
 
   @Test func showsTheItems() async {
     FakeNetwork.answer = (200, """
       { "items": [
-        { "id": "0b6f4c1e-5d0a-4f0e-9a51-3f1f3f7f6a10", "name": "Milk", "done": false }
+        { "id": "0b6f4c1e-5d0a-4f0e-9a51-3f1f3f7f6a10",
+          "name": "Milk", "done": false }
       ] }
       """)
     await store.load()
@@ -719,15 +734,18 @@ struct AppProof {
 
   // Once after the installation. Save the key id in the Keychain.
   func register() async throws -> String? {
-    guard service.isSupported else { return nil } // for example in the Simulator
+    guard service.isSupported else { return nil } // as in the Simulator
 
     let keyId = try await service.generateKey()
-    let challenge: Challenge = try await api.send("attest/challenge", method: "POST")
+    let challenge: Challenge = try await api.send(
+      "attest/challenge", method: "POST")
     let hash = Data(SHA256.hash(data: Data(challenge.value.utf8)))
-    let confirmation = try await service.attestKey(keyId, clientDataHash: hash)
+    let confirmation = try await service.attestKey(
+      keyId, clientDataHash: hash)
 
     let body = Registration(keyId: keyId, confirmation: confirmation)
-    let _: Challenge = try await api.send("attest/keys", method: "POST", body: body)
+    let _: Challenge = try await api.send(
+      "attest/keys", method: "POST", body: body)
     return keyId
   }
 

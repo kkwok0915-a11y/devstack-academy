@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
-import { ExternalLink, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight, ExternalLink, Play, RotateCcw } from 'lucide-react';
+import { filesOf } from '../data/index.js';
 import { runJavaScript } from '../lib/runner.js';
 import { useSessionState } from '../lib/storage.js';
 import CodeBlock, { CopyButton } from './CodeBlock.jsx';
@@ -111,18 +112,89 @@ function LiveCode({ lesson, language }) {
   );
 }
 
-// The code step of a lesson: an example, and what its lines mean.
-export default function CodeStudy({ lesson, track, language }) {
-  const [marked, setMarked] = useState(null);
+// Several files, or the same thing in several languages, as tabs above the code.
+function FileTabs({ files, current, onChoose }) {
+  const tabs = useRef([]);
+
+  // The arrow keys move between the tabs, as people know it from other programs.
+  function handleKeyDown(event) {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    const next = (current + step + files.length) % files.length;
+    onChoose(next);
+    tabs.current[next].focus();
+  }
 
   return (
-    <div>
+    <div role="tablist" aria-label="Files" onKeyDown={handleKeyDown} className="mb-3 flex flex-wrap gap-2">
+      {files.map(({ name }, i) => (
+        <button
+          key={name}
+          ref={(element) => {
+            tabs.current[i] = element;
+          }}
+          type="button"
+          role="tab"
+          id={`tab-${i}`}
+          aria-selected={i === current}
+          aria-controls="file"
+          tabIndex={i === current ? 0 : -1}
+          onClick={() => onChoose(i)}
+          className={`min-h-11 rounded-md border-2 px-4 font-semibold ${
+            i === current ? 'border-line bg-line text-on-line' : 'border-rule hover:border-ink'
+          }`}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Notes({ notes, onMark }) {
+  return (
+    <section className="mt-8">
+      <h2 className="text-xl">What the lines mean</h2>
+      <dl className="mt-3 divide-y divide-rule border-y border-rule">
+        {notes.map(([snippet, meaning]) => (
+          <div
+            key={snippet}
+            onMouseEnter={() => onMark(snippet)}
+            onMouseLeave={() => onMark(null)}
+            className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+          >
+            <dt className="font-mono text-[0.9375rem] font-semibold break-words">{snippet}</dt>
+            <dd>
+              <Text>{meaning}</Text>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+// The code step of a lesson: an example, and what its lines mean.
+export default function CodeStudy({ lesson, track }) {
+  const [marked, setMarked] = useState(null);
+  const [chosen, setChosen] = useState(0);
+  const top = useRef(null);
+  const files = filesOf(lesson);
+  const file = files[chosen];
+
+  function choose(index) {
+    setChosen(index);
+    setMarked(null);
+  }
+
+  const content = (
+    <>
       {lesson.runnable ? (
-        <LiveCode lesson={lesson} language={language} />
+        <LiveCode lesson={lesson} language={file.lang} />
       ) : (
         <div className="overflow-hidden rounded-lg bg-code-ground text-code-ink">
           <Toolbar>
-            <CopyButton text={lesson.code} />
+            <CopyButton key={chosen} text={file.code} />
             {track.playground && (
               <a
                 href={track.playground.url}
@@ -135,29 +207,33 @@ export default function CodeStudy({ lesson, track, language }) {
               </a>
             )}
           </Toolbar>
-          <CodeBlock code={lesson.code} language={language} markedText={marked} />
+          <CodeBlock key={chosen} code={file.code} language={file.lang} markedText={marked} />
         </div>
       )}
+      {file.notes && <Notes notes={file.notes} onMark={setMarked} />}
+    </>
+  );
 
-      {lesson.notes && (
-        <section className="mt-8">
-          <h2 className="text-xl">What the lines mean</h2>
-          <dl className="mt-3 divide-y divide-rule border-y border-rule">
-            {lesson.notes.map(([snippet, meaning]) => (
-              <div
-                key={snippet}
-                onMouseEnter={() => setMarked(snippet)}
-                onMouseLeave={() => setMarked(null)}
-                className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-              >
-                <dt className="font-mono text-[0.9375rem] font-semibold break-words">{snippet}</dt>
-                <dd>
-                  <Text>{meaning}</Text>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+  if (files.length === 1) return <div>{content}</div>;
+
+  return (
+    <div ref={top} className="scroll-mt-4">
+      <FileTabs files={files} current={chosen} onChoose={choose} />
+      <div role="tabpanel" id="file" aria-labelledby={`tab-${chosen}`}>
+        {content}
+      </div>
+      {chosen < files.length - 1 && (
+        <button
+          type="button"
+          className="btn btn-quiet mt-6"
+          onClick={() => {
+            choose(chosen + 1);
+            top.current.scrollIntoView();
+          }}
+        >
+          Go on with {files[chosen + 1].name}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
       )}
     </div>
   );

@@ -94,7 +94,10 @@ paths:
   /lists/{listId}/items:
     get:
       parameters:
-        - { name: listId, in: path, required: true, schema: { type: integer } }
+        - name: listId
+          in: path
+          required: true
+          schema: { type: integer }
       responses:
         "200":
           description: The items of this list
@@ -417,8 +420,9 @@ final class ShoppingStore {
   }
 
   func add(_ name: String) async throws {
-    let body = NewItem(name: name)
-    let item: Item = try await api.send("lists/\\(listId)/items", method: "POST", body: body)
+    let path = "lists/\\(listId)/items"
+    let item: Item = try await api.send(
+      path, method: "POST", body: NewItem(name: name))
     update(item)
   }
 
@@ -547,9 +551,9 @@ volumes:
         name: 'Backend.swift', lang: 'swift',
         code: `enum Backend {
   #if DEBUG
-  static let url = URL(string: "http://localhost:3000")!          // Node.js
-  // static let url = URL(string: "http://localhost:8080")!       // Spring Boot
-  // static let url = URL(string: "http://mias-mac.local:3000")!  // from a real iPhone
+  static let url = URL(string: "http://localhost:3000")! // Node.js
+  // Spring Boot:          http://localhost:8080
+  // From a real iPhone:   http://mias-mac.local:3000
   #else
   static let url = URL(string: "https://api.example.com")!
   #endif

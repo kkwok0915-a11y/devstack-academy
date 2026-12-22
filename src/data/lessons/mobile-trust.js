@@ -55,7 +55,8 @@ enum Keychain {
     SecItemDelete(item as CFDictionary) // remove the old value
 
     item[kSecValueData as String] = Data(text.utf8)
-    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    item[kSecAttrAccessible as String] =
+      kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     let status = SecItemAdd(item as CFDictionary, nil)
     guard status == errSecSuccess else { throw KeychainError(status: status) }
   }
@@ -72,7 +73,9 @@ enum Keychain {
         code: `import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 // Downloads the public keys of the sign-in service, and remembers them
-const keys = createRemoteJWKSet(new URL('https://login.example.com/.well-known/jwks.json'));
+const keys = createRemoteJWKSet(
+  new URL('https://login.example.com/.well-known/jwks.json')
+);
 
 export async function requireUser(req, res, next) {
   const token = req.get('Authorization')?.replace('Bearer ', '') ?? '';
@@ -106,7 +109,8 @@ class SecurityConfig {
   SecurityFilterChain api(HttpSecurity http) throws Exception {
     return http
         .csrf(csrf -> csrf.disable())
-        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .sessionManagement(session -> session
+            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(rules -> rules.anyRequest().authenticated())
         .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
         .build();
@@ -186,7 +190,10 @@ actor Session {
   private var refreshing: Task<Tokens, any Error>?
   private let renew: @Sendable (String) async throws -> Tokens
 
-  init(tokens: Tokens, renew: @escaping @Sendable (String) async throws -> Tokens) {
+  init(
+    tokens: Tokens,
+    renew: @escaping @Sendable (String) async throws -> Tokens
+  ) {
     self.tokens = tokens
     self.renew = renew
   }
@@ -195,8 +202,9 @@ actor Session {
 
   // Called after a 401. "old" is the token that was refused.
   func newToken(insteadOf old: String) async throws -> String {
-    if tokens.access != old { return tokens.access }                 // somebody was faster
-    if let refreshing { return try await refreshing.value.access }   // already running
+    // Somebody was faster, or a refresh is already running
+    if tokens.access != old { return tokens.access }
+    if let refreshing { return try await refreshing.value.access }
 
     let task = Task { [renew, tokens] in try await renew(tokens.refresh) }
     refreshing = task
@@ -216,7 +224,8 @@ actor Session {
       {
         name: 'Node.js', lang: 'js',
         code: `app.post('/auth/refresh', async (req, res) => {
-  const hash = sha256(req.body.refreshToken); // the table contains only hashes
+  // The table contains only hashes
+  const hash = sha256(req.body.refreshToken);
 
   // Checks and marks the token in one step, so it can never be used twice
   const { rows } = await pool.query(
@@ -229,8 +238,8 @@ actor Session {
   if (rows.length === 0) {
     // Unknown, expired or already used: end the whole session
     await pool.query(
-      \`DELETE FROM refresh_tokens
-       WHERE session_id = (SELECT session_id FROM refresh_tokens WHERE hash = $1)\`,
+      \`DELETE FROM refresh_tokens WHERE session_id =
+         (SELECT session_id FROM refresh_tokens WHERE hash = $1)\`,
       [hash]
     );
     return res.status(401).json({ title: 'Please sign in', status: 401 });
@@ -273,8 +282,8 @@ class RefreshService {
 
     if (saved.isEmpty()) {
       db.sql("""
-              DELETE FROM refresh_tokens
-              WHERE session_id = (SELECT session_id FROM refresh_tokens WHERE hash = :hash)
+              DELETE FROM refresh_tokens WHERE session_id =
+                (SELECT session_id FROM refresh_tokens WHERE hash = :hash)
               """)
           .param("hash", hash)
           .update();
@@ -394,7 +403,8 @@ func mayPass(_ error: any Error) -> Bool {
   case APIError.status(let code):
     [429, 502, 503, 504].contains(code)
   case let error as URLError:
-    [.timedOut, .networkConnectionLost, .notConnectedToInternet].contains(error.code)
+    [.timedOut, .networkConnectionLost, .notConnectedToInternet]
+      .contains(error.code)
   default:
     false
   }
@@ -415,7 +425,9 @@ func withRetry<Answer>(
   return try await work() // the last attempt: its error reaches the screen
 }
 
-func add(_ name: String, to listId: Int, api: APIClient) async throws -> Item {
+func add(
+  _ name: String, to listId: Int, api: APIClient
+) async throws -> Item {
   let item = NewItem(id: UUID(), name: name)
   return try await withRetry {
     try await api.send("lists/\\(listId)/items", method: "POST", body: item)
@@ -447,7 +459,7 @@ func add(_ name: String, to listId: Int, api: APIClient) async throws -> Item {
     [id, listId]
   );
   if (rows.length === 0) {
-    return res.status(409).json({ title: 'This id is taken', status: 409 });
+    return res.status(409).json({ title: 'Id is taken', status: 409 });
   }
   res.json(rows[0]);
 });`,
@@ -460,7 +472,8 @@ func add(_ name: String, to listId: Int, api: APIClient) async throws -> Item {
       {
         name: 'Spring Boot', lang: 'java',
         code: `@PostMapping("/lists/{listId}/items")
-ResponseEntity<ItemDto> add(@PathVariable long listId, @Valid @RequestBody NewItem input) {
+ResponseEntity<ItemDto> add(
+    @PathVariable long listId, @Valid @RequestBody NewItem input) {
   int added = db.sql("""
           INSERT INTO items (id, list_id, name) VALUES (:id, :listId, :name)
           ON CONFLICT (id) DO NOTHING
@@ -471,16 +484,18 @@ ResponseEntity<ItemDto> add(@PathVariable long listId, @Valid @RequestBody NewIt
       .update();
 
   ItemDto item = db.sql("""
-          SELECT id, name, done FROM items WHERE id = :id AND list_id = :listId
+          SELECT id, name, done FROM items
+          WHERE id = :id AND list_id = :listId
           """)
       .param("id", input.id())
       .param("listId", listId)
       .query(ItemDto.class)
       .optional()
       .orElseThrow(() ->
-          new ResponseStatusException(HttpStatus.CONFLICT, "This id is taken"));
+          new ResponseStatusException(HttpStatus.CONFLICT, "Id is taken"));
 
-  return ResponseEntity.status(added == 1 ? HttpStatus.CREATED : HttpStatus.OK).body(item);
+  var status = added == 1 ? HttpStatus.CREATED : HttpStatus.OK;
+  return ResponseEntity.status(status).body(item);
 }`,
         notes: [
           ['int added = db.sql(', '1 means that the item is new, and 0 that it was already there.'],
@@ -588,8 +603,8 @@ enum Trouble: Equatable {
     case .offline: "No connection. Your list is safe, and we will try again."
     case .signedOut: "Please sign in again."
     case .input: "Please check the marked fields."
-    case .listFull: "This list is full. Remove something first, or start a second list."
-    case .server: "Something went wrong on our side. Please try again in a few minutes."
+    case .listFull: "This list is full. Please remove something first."
+    case .server: "We have a problem. Please try again in a few minutes."
     }
   }
 }`,
@@ -615,7 +630,7 @@ export function handleErrors(error, req, res, next) {
   let problem = error;
   if (error instanceof z.ZodError) {
     const fields = Object.keys(z.flattenError(error).fieldErrors);
-    problem = new Problem(400, 'invalid_input', 'Check your input', { fields });
+    problem = new Problem(400, 'invalid_input', 'Wrong input', { fields });
   } else if (!(error instanceof Problem)) {
     console.error(req.id, error);
     problem = new Problem(500, 'internal', 'Something went wrong');
@@ -649,8 +664,8 @@ class ProblemHandler {
   @ExceptionHandler
   ProblemDetail wrongInput(MethodArgumentNotValidException error) {
     var problem = error.getBody(); // already has the status 400
-    problem.setProperty("fields",
-        error.getFieldErrors().stream().map(FieldError::getField).distinct().toList());
+    problem.setProperty("fields", error.getFieldErrors().stream()
+        .map(FieldError::getField).distinct().toList());
     return withCode(problem, "invalid_input");
   }
 
@@ -660,7 +675,8 @@ class ProblemHandler {
   }
 }
 
-// For all other errors, in application.yaml: spring.mvc.problemdetails.enabled: true`,
+// For all other errors, in application.yaml:
+//   spring.mvc.problemdetails.enabled: true`,
         notes: [
           ['@ExceptionHandler', 'Spring takes the kind of error from the type of the parameter.'],
           ['problem.setProperty("code", code)', 'Your own fields stand next to `title` and `status` in the JSON.'],

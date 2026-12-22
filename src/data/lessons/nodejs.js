@@ -277,10 +277,12 @@ export function createApp({ items }) {
   app.use((error, req, res, next) => {
     if (error instanceof z.ZodError) {
       const { fieldErrors } = z.flattenError(error);
-      return res.status(400).json({ title: 'Check your input', errors: fieldErrors });
+      const title = 'Check your input';
+      return res.status(400).json({ title, errors: fieldErrors });
     }
 
-    const status = error.status ?? 500; // broken JSON already has the status 400
+    // Broken JSON already has the status 400
+    const status = error.status ?? 500;
     if (status >= 500) console.error(error);
     const title = status < 500 ? 'Bad request' : 'Something went wrong';
     res.status(status).json({ title });
@@ -333,10 +335,13 @@ export function createApp({ items }) {
     ],
     code: `import pg from 'pg';
 
-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 10,
+});
 
-// A waiting connection can break. Without this line, that would end your server.
-pool.on('error', (error) => console.error('Lost a database connection', error));
+// A waiting connection can break. Without this, that would end your server.
+pool.on('error', (error) => console.error('Lost a connection', error));
 
 export async function listItems(listId) {
   const { rows } = await pool.query(
@@ -350,11 +355,14 @@ export async function moveItem(itemId, listId, userId) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('UPDATE items SET list_id = $2 WHERE id = $1', [itemId, listId]);
-    await client.query('INSERT INTO moves (item_id, user_id) VALUES ($1, $2)', [
-      itemId,
-      userId,
-    ]);
+    await client.query(
+      'UPDATE items SET list_id = $2 WHERE id = $1',
+      [itemId, listId]
+    );
+    await client.query(
+      'INSERT INTO moves (item_id, user_id) VALUES ($1, $2)',
+      [itemId, userId]
+    );
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');
@@ -472,18 +480,22 @@ app.post('/photos', async (req, res) => {
 import { promisify } from 'node:util';
 import { jwtVerify } from 'jose';
 
-const hash = promisify(argon2);
+const argon = promisify(argon2);
 const settings = { memory: 19_456, passes: 2, parallelism: 1, tagLength: 32 };
+
+function hash(password, salt) {
+  return argon('argon2id', { ...settings, message: password, nonce: salt });
+}
 
 export async function hashPassword(password) {
   const salt = randomBytes(16);
-  const key = await hash('argon2id', { ...settings, message: password, nonce: salt });
+  const key = await hash(password, salt);
   return \`\${salt.toString('hex')}:\${key.toString('hex')}\`;
 }
 
 export async function isRightPassword(password, saved) {
-  const [salt, key] = saved.split(':').map((part) => Buffer.from(part, 'hex'));
-  const typed = await hash('argon2id', { ...settings, message: password, nonce: salt });
+  const [salt, key] = saved.split(':').map((x) => Buffer.from(x, 'hex'));
+  const typed = await hash(password, salt);
   return timingSafeEqual(typed, key);
 }
 
@@ -492,7 +504,9 @@ const secret = new TextEncoder().encode(process.env.TOKEN_SECRET);
 export async function requireUser(req, res, next) {
   const token = req.get('Authorization')?.replace('Bearer ', '') ?? '';
   try {
-    const { payload } = await jwtVerify(token, secret, { issuer: 'shopping-api' });
+    const { payload } = await jwtVerify(token, secret, {
+      issuer: 'shopping-api',
+    });
     req.userId = payload.sub;
   } catch {
     return res.status(401).json({ title: 'Please sign in' });
@@ -698,7 +712,11 @@ test('adds an item', async () => {
   const response = await post('/items', { name: ' Milk ' });
 
   assert.equal(response.status, 201);
-  assert.deepEqual(await response.json(), { id: 1, name: 'Milk', quantity: 1 });
+  assert.deepEqual(await response.json(), {
+    id: 1,
+    name: 'Milk',
+    quantity: 1,
+  });
 });
 
 test('refuses an item without a name', async () => {
@@ -749,7 +767,8 @@ test('refuses an item without a name', async () => {
 export function createItemService({ items, members, maxItems = 500 }) {
   return {
     async add(userId, listId, input) {
-      if (!(await members.isMember(userId, listId))) throw new NotFound('list');
+      const allowed = await members.isMember(userId, listId);
+      if (!allowed) throw new NotFound('list');
       if ((await items.count(listId)) >= maxItems) throw new ListIsFull();
       return items.insert(listId, { ...input, addedBy: userId });
     },
@@ -790,7 +809,10 @@ import pg from 'pg';
 import { z } from 'zod';
 import { requireUser } from './auth.js';
 import { handleErrors } from './errors.js';
-import { itemRepository, memberRepository } from './items/items.repository.js';
+import {
+  itemRepository,
+  memberRepository,
+} from './items/items.repository.js';
 import { itemRoutes } from './items/items.routes.js';
 import { createItemService } from './items/items.service.js';
 
@@ -889,7 +911,8 @@ export async function runNextJob(pool, handlers) {
 
   try {
     await handlers[job.type](job.data);
-    await pool.query("UPDATE jobs SET status = 'done' WHERE id = $1", [job.id]);
+    const done = "UPDATE jobs SET status = 'done' WHERE id = $1";
+    await pool.query(done, [job.id]);
   } catch (error) {
     console.error('Job failed', job.id, error);
     const status = job.attempts >= 5 ? 'failed' : 'waiting';
@@ -966,7 +989,8 @@ import helmet from 'helmet';
 
 const app = express();
 
-// One proxy stands in front of this server and passes on the visitor's address
+// One proxy stands in front of this server.
+// It passes on the address of the visitor.
 app.set('trust proxy', 1);
 
 app.use(helmet());

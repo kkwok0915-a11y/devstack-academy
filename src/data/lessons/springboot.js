@@ -16,7 +16,9 @@ export const SPRINGBOOT_LESSONS = [
     code: `record Item(String name, int quantity, boolean done) {
 
   Item {
-    if (quantity < 1) throw new IllegalArgumentException("Quantity must be 1 or more");
+    if (quantity < 1) {
+      throw new IllegalArgumentException("Quantity must be 1 or more");
+    }
   }
 
   Item finished() {
@@ -40,7 +42,7 @@ void main() {
 }`,
     notes: [
       ['record Item(String name, int quantity, boolean done)', 'Three parts, and Java writes the constructor and the methods to read them.'],
-      ['if (quantity < 1) throw', 'Runs for every new item, so an item with a wrong quantity can never exist.'],
+      ['if (quantity < 1)', 'Runs for every new item, so an item with a wrong quantity can never exist.'],
       ['return new Item(name, quantity, true)', 'The old item stays as it is. You get a changed copy.'],
       ['case 2, 3 -> "a few"', 'A switch can give back a value. With the arrow, you need no `break`.'],
     ],
@@ -210,7 +212,8 @@ class CourseController {
 
   // GET /api/courses?level=pro
   @GetMapping
-  List<CourseDto> list(@RequestParam(defaultValue = "beginner") String level) {
+  List<CourseDto> list(
+      @RequestParam(defaultValue = "beginner") String level) {
     return COURSES.stream()
         .filter(course -> course.level().equals(level))
         .toList();
@@ -340,7 +343,8 @@ class ItemController {
   @PostMapping
   ResponseEntity<Item> add(@RequestBody NewItem input) {
     Item item = service.add(input.name(), input.quantity());
-    return ResponseEntity.created(URI.create("/items/" + item.id())).body(item);
+    URI address = URI.create("/items/" + item.id());
+    return ResponseEntity.created(address).body(item);
   }
 
   @PatchMapping("/{id}")
@@ -430,8 +434,8 @@ class ErrorHandler {
   ProblemDetail wrongInput(MethodArgumentNotValidException error) {
     var problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
     problem.setTitle("Check your input");
-    problem.setProperty("fields",
-        error.getFieldErrors().stream().map(FieldError::getField).distinct().toList());
+    problem.setProperty("fields", error.getFieldErrors().stream()
+        .map(FieldError::getField).distinct().toList());
     return problem;
   }
 }`,
@@ -780,7 +784,8 @@ class ItemRepositoryTest {
 
   @Container
   @ServiceConnection
-  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
+  static PostgreSQLContainer postgres =
+      new PostgreSQLContainer("postgres:18");
 
   @Autowired ItemRepository items;
 
@@ -935,7 +940,9 @@ class PriceService {
 
   // One attempt and at most two more, after about 200 and 400 milliseconds
   @Retryable(
-      includes = {ResourceAccessException.class, HttpServerErrorException.class},
+      includes = {
+        ResourceAccessException.class, HttpServerErrorException.class
+      },
       maxRetries = 2, delay = 200, multiplier = 2, jitter = 50)
   public Price priceOf(String product) {
     return client.priceOf(product);
@@ -945,7 +952,8 @@ class PriceService {
 @Service
 class OfferService {
 
-  private static final Logger log = LoggerFactory.getLogger(OfferService.class);
+  private static final Logger log =
+      LoggerFactory.getLogger(OfferService.class);
   private final PriceService prices;
 
   OfferService(PriceService prices) {
@@ -1035,7 +1043,7 @@ class RouteService {
     this.client = client;
   }
 
-  // The route server is small. At most 20 requests may ask it at the same time.
+  // The route server is small. Ask it at most 20 times at the same moment.
   @ConcurrencyLimit(20)
   public Route find(String from, String to) {
     return client.find(from, to);
@@ -1203,7 +1211,8 @@ class SecurityConfig {
   SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
     return http
         .csrf(csrf -> csrf.disable())
-        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .sessionManagement(session -> session
+            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(rules -> rules
             .requestMatchers("/livez", "/readyz").permitAll()
             .requestMatchers("/admin/**").hasAuthority("SCOPE_admin")
@@ -1226,7 +1235,8 @@ class SecurityConfig {
 SecurityFilterChain apiSecurity(⟦HttpSecurity⟧ http) throws Exception {
   return http
       .csrf(csrf -> csrf.⟦disable()⟧)
-      .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.⟦STATELESS⟧))
+      .sessionManagement(session -> session
+          .sessionCreationPolicy(SessionCreationPolicy.⟦STATELESS⟧))
       .authorizeHttpRequests(rules -> rules
           .⟦requestMatchers⟧("/opening-hours").⟦permitAll()⟧
           .⟦anyRequest()⟧.⟦authenticated()⟧)
@@ -1439,7 +1449,8 @@ management:
         name: 'ModulesTest.java', lang: 'java',
         code: `class ModulesTest {
 
-  private final ApplicationModules modules = ApplicationModules.of(ShopApplication.class);
+  private final ApplicationModules modules =
+      ApplicationModules.of(ShopApplication.class);
 
   @Test
   void modulesKeepTheirBorders() {
@@ -1505,7 +1516,8 @@ import org.springframework.modulith.ApplicationModule;`,
 FROM eclipse-temurin:25-jre AS builder
 WORKDIR /builder
 COPY target/*.jar application.jar
-RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
+RUN java -Djarmode=tools -jar application.jar extract \\
+  --layers --destination extracted
 
 # 2. Copy the layers, starting with the ones that rarely change
 FROM eclipse-temurin:25-jre
@@ -1516,14 +1528,15 @@ COPY --from=builder /builder/extracted/snapshot-dependencies/ ./
 COPY --from=builder /builder/extracted/application/ ./
 
 # 3. Start once, and remember which classes were loaded
-RUN java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh -jar application.jar
+RUN java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh \\
+  -jar application.jar
 
 USER 1000
 ENTRYPOINT ["java", "-XX:AOTCache=app.aot", "-XX:MaxRAMPercentage=75", \\
   "-jar", "application.jar"]`,
     notes: [
       ['AS builder', 'A first image, used only for preparation. It does not end up in the result.'],
-      ['extract --layers', 'Spring Boot brings this tool along in every jar.'],
+      ['--layers', 'Spring Boot brings this tool along in every jar.'],
       ['-Dspring.context.exit=onRefresh', 'The app starts up to the point where it would take requests, and then stops.'],
       ['USER 1000', 'Runs without the rights of root.'],
     ],

@@ -46,7 +46,6 @@ class ProblemHandler {
 
   private ProblemDetail withCode(ProblemDetail problem, String code) {
     problem.setProperty("code", code);
-    problem.setProperty("requestId", MDC.get("requestId"));
     return problem;
   }
 }

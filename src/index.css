@@ -27,6 +27,7 @@
   --t-senior: #00706a;
   --t-springboot: #2c7a35;
   --t-nodejs: #5e6d00;
+  --t-mobile: #8a5a00;
   --on-line: #ffffff;
   --line: var(--ink);
 
@@ -60,6 +61,7 @@
     --t-senior: #4fd0c4;
     --t-springboot: #82cd8a;
     --t-nodejs: #bccd4f;
+    --t-mobile: #f2bb5b;
     --on-line: #17191c;
 
     --code-ground: #101215;

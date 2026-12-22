@@ -43,7 +43,8 @@ final class HistoryStore {
     defer { isLoading = false }
 
     let query = cursor.map { [URLQueryItem(name: "after", value: $0)] } ?? []
-    guard let page: Page = try? await api.send("history", query: query) else { return }
+    guard let page: Page = try? await api.send("history", query: query)
+    else { return }
     entries += page.items
     cursor = page.nextCursor
     isAtEnd = page.nextCursor == nil
@@ -66,7 +67,9 @@ struct HistoryView: View {
         Text(entry.name)
       }
       .onAppear {
-        if entry.id == store.entries.last?.id { Task { await store.loadMore() } }
+        if entry.id == store.entries.last?.id {
+          Task { await store.loadMore() }
+        }
       }
     }
     .task { await store.loadMore() }
@@ -93,7 +96,7 @@ app.get('/history', async (req, res) => {
      WHERE user_id = $1 AND ($2::bigint IS NULL OR id < $2)
      ORDER BY id DESC
      LIMIT $3\`,
-    [req.userId, after, limit + 1] // one more, to see whether there is another page
+    [req.userId, after, limit + 1] // one more: is there another page?
   );
 
   const items = rows.slice(0, limit);
@@ -241,10 +244,12 @@ struct ShoppingSync {
 
   func sync() async throws {
     // 1. Send what is waiting, oldest first
-    let waiting = FetchDescriptor<PendingChange>(sortBy: [SortDescriptor(\\.createdAt)])
+    let waiting = FetchDescriptor<PendingChange>(
+      sortBy: [SortDescriptor(\\.createdAt)])
     for change in try context.fetch(waiting) {
       let path = "items/\\(change.itemId)"
-      let _: Item = try await api.send(path, method: "PATCH", body: ["done": change.done])
+      let _: Item = try await api.send(
+        path, method: "PATCH", body: ["done": change.done])
       context.delete(change)
       try context.save()
     }
@@ -257,7 +262,8 @@ struct ShoppingSync {
       context.insert(LocalItem(id: item.id, name: item.name, done: item.done))
     }
     let deleted = news.deleted
-    try context.delete(model: LocalItem.self, where: #Predicate { deleted.contains($0.id) })
+    try context.delete(
+      model: LocalItem.self, where: #Predicate { deleted.contains($0.id) })
     try context.save()
     UserDefaults.standard.set(news.marker, forKey: "marker")
   }
@@ -276,7 +282,9 @@ struct ShoppingSync {
 
   // Take the marker first. The overlap of 10 seconds catches changes that are
   // being saved right now.
-  const times = await pool.query("SELECT now() - interval '10 seconds' AS marker");
+  const times = await pool.query(
+    "SELECT now() - interval '10 seconds' AS marker"
+  );
 
   const { rows } = await pool.query(
     \`SELECT i.id, i.name, i.done, i.deleted_at
@@ -335,7 +343,8 @@ class ChangesController {
     return new Changes(
         rows.stream().filter(r -> r.deletedAt() == null)
             .map(r -> new ItemDto(r.id(), r.name(), r.done())).toList(),
-        rows.stream().filter(r -> r.deletedAt() != null).map(Row::id).toList(),
+        rows.stream().filter(r -> r.deletedAt() != null)
+            .map(Row::id).toList(),
         marker);
   }
 }`,
@@ -401,26 +410,29 @@ class ChangesController {
 
 func upload(_ photo: UIImage, for itemId: UUID, api: APIClient) async throws {
   // 1. Smaller, and without the place where it was taken
-  let scale = min(1, 1600 / max(photo.size.width, photo.size.height))
-  let size = CGSize(width: photo.size.width * scale, height: photo.size.height * scale)
+  let old = photo.size
+  let scale = min(1, 1600 / max(old.width, old.height))
+  let size = CGSize(width: old.width * scale, height: old.height * scale)
   guard let small = await photo.byPreparingThumbnail(ofSize: size),
         let data = small.jpegData(compressionQuality: 0.8)
   else { throw PhotoError.unreadable }
 
   // 2. Ask your server for a signed address
-  let ticket: UploadTicket = try await api.send("items/\\(itemId)/photo", method: "POST")
+  let path = "items/\\(itemId)/photo"
+  let ticket: UploadTicket = try await api.send(path, method: "POST")
 
   // 3. Send the photo directly to the storage
   var request = URLRequest(url: ticket.url)
   request.httpMethod = "PUT"
   request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
-  let (_, response) = try await URLSession.shared.upload(for: request, from: data)
+  let (_, response) = try await URLSession.shared.upload(
+    for: request, from: data)
   let status = (response as? HTTPURLResponse)?.statusCode
   guard status == 200 else { throw PhotoError.notUploaded }
 
   // 4. Tell your server that it has arrived
   let body = ["key": ticket.key]
-  let _: Item = try await api.send("items/\\(itemId)/photo", method: "PUT", body: body)
+  let _: Item = try await api.send(path, method: "PUT", body: body)
 }`,
         notes: [
           ['byPreparingThumbnail(ofSize: size)', 'Scales the photo without blocking the screen.'],
@@ -438,7 +450,8 @@ const storage = new S3Client({ requestChecksumCalculation: 'WHEN_REQUIRED' });
 app.post('/items/:id/photo', async (req, res) => {
   await checkMember(req.userId, req.params.id);
 
-  const key = \`photos/\${crypto.randomUUID()}.jpg\`; // never a name from outside
+  // Never use a name from outside
+  const key = \`photos/\${crypto.randomUUID()}.jpg\`;
   const command = new PutObjectCommand({
     Bucket: 'shopping-photos',
     Key: key,
@@ -528,6 +541,7 @@ func startUpload(of file: URL, with ticket: UploadTicket) {
     insight: 'Builds from Xcode use Apple\'s test server, `api.sandbox.push.apple.com`. TestFlight and the App Store use the real one. A token works only with the server that it belongs to. If you see `BadDeviceToken`, you have most likely mixed them up.',
     flow: {
       title: 'From Mia\'s phone to Tom\'s pocket',
+      names: { app: 'Tom\'s phone', other: 'Mia\'s phone' },
       steps: [
         ['app', 'apple', 'Register for push', 'The app on Tom\'s phone asks for its address.'],
         ['apple', 'app', 'The device token'],
@@ -545,7 +559,8 @@ func startUpload(of file: URL, with ticket: UploadTicket) {
 @MainActor
 func askForPush() async throws {
   let center = UNUserNotificationCenter.current()
-  let allowed = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+  let allowed = try await center.requestAuthorization(
+    options: [.alert, .sound, .badge])
   if allowed { UIApplication.shared.registerForRemoteNotifications() }
 }
 
@@ -575,7 +590,7 @@ struct ShoppingApp: App {
   }
 }`,
         notes: [
-          ['requestAuthorization(options:', 'Shows the question of iOS. It appears only once.'],
+          ['center.requestAuthorization(', 'Shows the question of iOS. It appears only once.'],
           ['registerForRemoteNotifications()', 'Asks Apple for the device token.'],
           ['String(format: "%02x", $0)', 'Writes the token as letters and digits, which is the form that Apple expects from your server.'],
           ['@UIApplicationDelegateAdaptor', 'SwiftUI has no way of its own to receive the token, so it needs this older part.'],
@@ -587,7 +602,8 @@ struct ShoppingApp: App {
 import { connect } from 'node:http2';
 import { importPKCS8, SignJWT } from 'jose';
 
-const key = await importPKCS8(process.env.APNS_KEY, 'ES256'); // the .p8 file from Apple
+// The content of the .p8 file from Apple
+const key = await importPKCS8(process.env.APNS_KEY, 'ES256');
 const apple = connect('https://api.push.apple.com');
 
 // Apple accepts such a token for one hour, so make a new one every 40 minutes
@@ -613,7 +629,8 @@ export async function sendPush(deviceToken, text, listId) {
     'apns-push-type': 'alert',
     'apns-collapse-id': \`list-\${listId}\`,
   });
-  request.end(JSON.stringify({ aps: { alert: text, sound: 'default' }, listId }));
+  const aps = { alert: text, sound: 'default' };
+  request.end(JSON.stringify({ aps, listId }));
 
   const [headers] = await once(request, 'response');
   request.resume();
@@ -623,7 +640,7 @@ export async function sendPush(deviceToken, text, listId) {
           ["connect('https://api.push.apple.com')", 'Apple speaks only HTTP/2. Keep this one connection open for all messages. In production, also open a new one when it closes, or use a library that does.'],
           ["'apns-topic': 'com.example.shopping'", 'The bundle id of your app.'],
           ["'apns-collapse-id'", 'Several messages about the same list replace each other on the lock screen.'],
-          ['{ aps: { alert: text', 'The part that iOS understands. Everything next to `aps` is for your app.'],
+          ['aps = { alert: text', 'The part that iOS understands. Everything next to `aps` is for your app.'],
         ],
       },
       {
@@ -650,7 +667,8 @@ class TellMembers {
         .build();
 
     for (String token : devices.tokensOfMembers(event.listId())) {
-      var push = new SimpleApnsPushNotification(token, "com.example.shopping", payload);
+      var push = new SimpleApnsPushNotification(
+          token, "com.example.shopping", payload);
       apple.sendNotification(push).thenAccept(answer -> {
         if (answer.getStatusCode() == 410) devices.delete(token);
       });
@@ -716,6 +734,7 @@ if (headers[':status'] === ⟦410⟧) await devices.delete(deviceToken);`, 'The 
     ],
     flow: {
       title: 'One change, two phones, two servers',
+      names: { app: 'Tom\'s phone', other: 'Mia\'s phone' },
       steps: [
         ['app', 'node', 'GET /lists/7/events', 'Tom opens the list. The answer stays open.'],
         ['other', 'spring', 'PATCH /items/0b6f', 'Mia ticks off the bread. Her phone happens to talk to the other server.'],
@@ -729,7 +748,8 @@ if (headers[':status'] === ⟦410⟧) await devices.delete(deviceToken);`, 'The 
         name: 'iPhone app', lang: 'swift',
         code: `@MainActor
 func listen(to listId: Int, onChange: (Item) -> Void) async throws {
-  var request = URLRequest(url: Backend.url.appending(path: "lists/\\(listId)/events"))
+  let url = Backend.url.appending(path: "lists/\\(listId)/events")
+  var request = URLRequest(url: url)
   request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
 
   let (bytes, _) = try await URLSession.shared.bytes(for: request)
@@ -750,9 +770,10 @@ struct LiveListView: View {
       .task(id: phase) {
         guard phase == .active else { return }
         while !Task.isCancelled {
-          await store.load()                                           // catch up
-          try? await listen(to: listId) { item in store.update(item) } // then listen
-          try? await Task.sleep(for: .seconds(2))                      // and connect again
+          // Catch up, then listen. After a break, wait and start again.
+          await store.load()
+          try? await listen(to: listId) { item in store.update(item) }
+          try? await Task.sleep(for: .seconds(2))
         }
       }
   }
@@ -772,7 +793,10 @@ app.get('/lists/:listId/events', async (req, res) => {
   const { listId } = req.params;
   await checkMember(req.userId, listId);
 
-  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+  });
   res.write(': connected\\n\\n');
 
   const listeners = openLists.get(listId) ?? new Set();
@@ -786,7 +810,9 @@ app.get('/lists/:listId/events', async (req, res) => {
 });
 
 // One connection that hears about the changes of all servers
-const messenger = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const messenger = new pg.Client({
+  connectionString: process.env.DATABASE_URL,
+});
 await messenger.connect();
 await messenger.query('LISTEN item_changed');
 
@@ -828,7 +854,8 @@ class ItemChanges {
         .single();
 
     var item = new ItemDto(row.id(), row.name(), row.done());
-    String message = json.writeValueAsString(Map.of("listId", row.listId(), "item", item));
+    String message = json.writeValueAsString(
+        Map.of("listId", row.listId(), "item", item));
 
     // Sent to all servers, but only if the transaction succeeds
     db.sql("SELECT pg_notify('item_changed', :message)")
