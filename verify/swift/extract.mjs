@@ -77,11 +77,11 @@ let package = Package(
   platforms: [.macOS(.v26), .iOS(.v26)],
   targets: [
     .target(name: "Shopping", ${settings}),
-    .testTarget(name: "ShoppingTests", dependencies: ["Shopping"], ${settings}),
+    .testTarget(name: "ShoppingTests", dependencies: ["Shopping"]),
     .target(name: "Resilient", ${settings}),
-    .testTarget(name: "ResilientTests", dependencies: ["Resilient"], ${settings}),
+    .testTarget(name: "ResilientTests", dependencies: ["Resilient"]),
     .target(name: "Json", ${settings}),
-    .testTarget(name: "JsonTests", dependencies: ["Json"], ${settings}),
+    .testTarget(name: "JsonTests", dependencies: ["Json"]),
   ]
 )`);
 put('Shopping/Sources/Shopping/Contract.swift', F + FN + contract);
@@ -162,7 +162,7 @@ func json(date: String = "2026-12-22T06:30:00Z", category: String = "food", more
     { "id": "0b6f4c1e-5d0a-4f0e-9a51-3f1f3f7f6a10", "name": "Milk", "done": false, "category": "\\(category)", "updatedAt": "\\(date)"\\(more) }
     """.utf8)
 }
-@Test func readsTheContract() throws {
+@MainActor @Test func readsTheContract() throws {
   #expect(try decodeItem(json()).updatedAt.timeIntervalSince1970 == 1_797_921_000)
   #expect(try decodeItem(json()).note == nil)
   #expect(try decodeItem(json(more: ", \\"note\\": null")).note == nil)
@@ -170,7 +170,7 @@ func json(date: String = "2026-12-22T06:30:00Z", category: String = "food", more
   #expect(try decodeItem(json(category: "pets")).category == .other)
   #expect(try decodeItem(json(more: ", \\"newField\\": 1")).name == "Milk")
 }
-@Test func dateForms() {
+@MainActor @Test func dateForms() {
   for text in ["2026-12-22T06:30:00Z", "2026-12-22T06:30:00.000Z", "2026-12-22T06:30:00.123456Z", "2026-12-22T17:00:00+10:30"] {
     print("DATE", text, (try? decodeItem(json(date: text)).updatedAt).map { "\\($0.timeIntervalSince1970)" } ?? "is refused")
   }
@@ -184,7 +184,7 @@ let package = Package(
   platforms: [.macOS(.v26)],
   targets: ["Sync", "Live", "Errors", "Version"].flatMap { name -> [Target] in [
     .target(name: name, ${settings}),
-    .testTarget(name: name + "Tests", dependencies: [.byName(name: name)], ${settings}),
+    .testTarget(name: name + "Tests", dependencies: [.byName(name: name)]),
   ] }
 )`);
 put('Apple/Sources/Sync/Lesson.swift', `${F}import SwiftData\n${contract}\n${client}\n${app('mb-11')}`);

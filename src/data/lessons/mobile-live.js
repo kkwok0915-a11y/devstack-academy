@@ -27,7 +27,7 @@ struct Page: Decodable {
   let nextCursor: String?
 }
 
-@Observable
+@MainActor @Observable
 final class HistoryStore {
   private(set) var entries: [Entry] = []
   private var cursor: String?
@@ -727,7 +727,8 @@ if (headers[':status'] === ⟦410⟧) await devices.delete(deviceToken);`, 'The 
     files: [
       {
         name: 'iPhone app', lang: 'swift',
-        code: `func listen(to listId: Int, onChange: (Item) -> Void) async throws {
+        code: `@MainActor
+func listen(to listId: Int, onChange: (Item) -> Void) async throws {
   var request = URLRequest(url: Backend.url.appending(path: "lists/\\(listId)/events"))
   request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
 

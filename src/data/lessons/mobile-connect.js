@@ -226,7 +226,7 @@ class MemberController {
     summary: 'Send dates, missing values, money and ids so that Swift, JavaScript and Java read the same thing.',
     read: [
       'JSON knows only text, numbers, true and false, null, lists and objects. It has no dates, no money and no fixed set of choices. Swift, JavaScript and Java each have their own ideas about these. Most errors between an app and its server happen right here, so agree on a few rules.',
-      { h: 'Dates', p: 'Send a moment as text in UTC, in the format ISO 8601: `2026-12-22T06:30:00Z`. The app turns it into the local time of its owner. Watch the details. JavaScript writes milliseconds, as in `06:30:00.000Z`. Java writes as many digits as it has. Put one form into the contract, and test it with the real decoder of the app.' },
+      { h: 'Dates', p: 'Send a moment as text in UTC, in the format ISO 8601: `2026-12-22T06:30:00Z`. The app turns it into the local time of its owner. Watch the details. JavaScript writes milliseconds, as in `06:30:00.000Z`. Java writes as many digits as it has. Put one form into the contract, and send whole seconds if your app does not need more.' },
       { h: 'Missing values', p: 'In Swift, an optional property may be `null` or missing in the JSON. Any other property has to be there. If a single item has no `name`, the whole list fails to load. So make a property optional in the app if the server does not promise it. And on the server, never drop a field that the contract promises.' },
       { h: 'Choices that will grow', p: 'Today a category is `food` or `household`. Next year somebody adds `pets`. Apps that are already installed do not know this word. If they use an enum without a way out, the list no longer loads. So give every enum in the app a case for "something else", from the first version on.' },
       { h: 'Ids and money', p: 'Send ids as text. JavaScript rounds whole numbers above 9,007,199,254,740,991, and then an id silently points to another row. Send money in the smallest unit, as a whole number, together with the currency: `{ "cents": 1999, "currency": "AUD" }`. A number such as 19.99 cannot be stored exactly.' },
@@ -310,6 +310,7 @@ export function toItem(row) {
         ],
       },
     ],
+    insight: 'Milliseconds are a trap that is easy to miss. On iOS 26, `.iso8601` reads them. On iOS 18, the same JSON fails, and the whole list stays empty. So also test with the oldest iOS version that your app supports.',
     keyPoints: ['One format for dates, in UTC, written in the contract.', 'Optional in the app means "the server may leave it out".', 'Every enum in an app needs a case for unknown words.'],
     mistake: 'Testing with your own example JSON only. Save a few real answers from the server, and let a test in the app decode them. It finds a wrong date format before your users do.',
     challenge: 'Take an answer from an API that you use. Which fields could be missing one day? What does your app do then?',
@@ -389,7 +390,7 @@ struct APIClient {
   let name: String
 }
 
-@Observable
+@MainActor @Observable
 final class ShoppingStore {
   private(set) var items: [Item] = []
   private(set) var isLoading = false
@@ -431,6 +432,7 @@ final class ShoppingStore {
   }
 }`,
         notes: [
+          ['@MainActor @Observable', 'The screens follow every change, and all changes happen on the main thread.'],
           ['private(set) var items', 'The views can read it. Only the store can change it.'],
           ['let answer: ItemsResponse', 'This type tells `send` what to decode.'],
           ['defer { isLoading = false }', 'Runs at the end in any case, also after an error.'],
