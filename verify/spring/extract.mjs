@@ -26,6 +26,8 @@ import jakarta.validation.constraints.*;
 `;
 const DATA = `import jakarta.persistence.*;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 `;
 const TEST = `import module java.base;
