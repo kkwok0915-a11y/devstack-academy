@@ -108,11 +108,8 @@ actor Counter { var count = 0; func up() -> Int { count += 1; return count } }
     try await Task.sleep(for: .milliseconds(50))
     return Tokens(access: "a\\(n)", refresh: "r\\(n) after \\(refresh)")
   }
-  let results = try await withThrowingTaskGroup(of: String.self) { group in
-    for _ in 0..<10 { group.addTask { try await session.newToken(insteadOf: "a0") } }
-    return try await group.reduce(into: []) { $0.append($1) }
-  }
-  #expect(results.allSatisfy { $0 == "a1" })
+  let tasks = (0..<10).map { _ in Task { try await session.newToken(insteadOf: "a0") } }
+  for task in tasks { #expect(try await task.value == "a1") }
   #expect(await counter.count == 1)
   #expect(try await session.newToken(insteadOf: "a0") == "a1") // late, but the new one is already there
   #expect(await counter.count == 1)
@@ -138,20 +135,21 @@ struct Down: Error {}
   #expect(!mayPass(URLError(.badURL)))
   #expect(!mayPass(Down()))
 
-  var calls = 0
+  let counter = Counter()
   let start = ContinuousClock.now
   let answer: String = try await withRetry {
-    calls += 1
-    if calls < 3 { throw APIError.status(503) }
+    if await counter.up() < 3 { throw APIError.status(503) }
     return "done"
   }
-  print("withRetry waited", ContinuousClock.now - start)
+  print("RETRY waited", ContinuousClock.now - start)
   #expect(answer == "done")
-  #expect(calls == 3)
+  #expect(await counter.count == 3)
 
-  calls = 0
-  await #expect(throws: APIError.self) { try await withRetry { calls += 1; throw APIError.status(400) } as String }
-  #expect(calls == 1)
+  let second = Counter()
+  await #expect(throws: APIError.self) {
+    let _: String = try await withRetry { _ = await second.up(); throw APIError.status(400) }
+  }
+  #expect(await second.count == 1)
 }`);
 
 put('Shopping/Sources/Json/Lesson3.swift', F + app('mb-3'));
@@ -253,11 +251,14 @@ put('Apple/Tests/LiveTests/Tests.swift', `import Foundation
 import Testing
 @testable import Live
 
+final class Log: @unchecked Sendable { var heard: [(String, Duration)] = [] }
+
 // node sse.mjs sends one item every 700 milliseconds, and then ends the connection
 @MainActor @Test func hearsEveryChangeAtOnce() async throws {
-  var heard: [(String, Duration)] = []
   let start = ContinuousClock.now
-  try await listen(to: 7) { heard.append(($0.name, ContinuousClock.now - start)) }
+  let log = Log()
+  try await listen(to: 7) { item in log.heard.append((item.name, ContinuousClock.now - start)) }
+  let heard = log.heard
   print("LIVE", heard.map { "\\($0.0) after \\($0.1)" })
   #expect(heard.map(\\.0) == ["Milk", "Bread", "Tea"])
   if heard.count == 3 { #expect(heard[0].1 < .milliseconds(1200) && heard[2].1 - heard[0].1 > .milliseconds(1000)) }
