@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: check-examples
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   node:
     runs-on: ubuntu-latest
@@ -104,11 +104,12 @@ jobs:
   swift-mac:
     strategy:
       fail-fast: false
-      matrix: { os: [macos-26-intel, macos-26] }
+      matrix: { os: [macos-26-intel, macos-15-intel] }
     name: swift-${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     continue-on-error: true
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - run: verify/swift/mac.sh || true
+      - run: |
+          if [ "${{ matrix.os }}" = macos-15-intel ]; then verify/swift/probe15.sh; else verify/swift/mac.sh; fi || true

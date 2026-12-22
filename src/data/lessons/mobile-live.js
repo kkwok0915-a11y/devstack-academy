@@ -542,6 +542,7 @@ func startUpload(of file: URL, with ticket: UploadTicket) {
       {
         name: 'iPhone app', lang: 'swift',
         code: `// Call this when the reason is clear, for example after joining a list
+@MainActor
 func askForPush() async throws {
   let center = UNUserNotificationCenter.current()
   let allowed = try await center.requestAuthorization(options: [.alert, .sound, .badge])

@@ -177,4 +177,124 @@ func json(date: String = "2026-12-22T06:30:00Z", category: String = "food", more
     print("DATE", text, (try? decodeItem(json(date: text)).updatedAt).map { "\\($0.timeIntervalSince1970)" } ?? "is refused")
   }
 }`);
+
+// ---------------- Only with Apple's libraries ----------------
+put('Apple/Package.swift', `// swift-tools-version: 6.2
+import PackageDescription
+let package = Package(
+  name: "Apple",
+  platforms: [.macOS(.v26)],
+  targets: ["Sync", "Live", "Errors", "Version"].flatMap { name -> [Target] in [
+    .target(name: name, ${settings}),
+    .testTarget(name: name + "Tests", dependencies: [.byName(name: name)], ${settings}),
+  ] }
+)`);
+put('Apple/Sources/Sync/Lesson.swift', `${F}import SwiftData\n${contract}\n${client}\n${app('mb-11')}`);
+put('Apple/Tests/SyncTests/Tests.swift', `import Foundation
+import SwiftData
+import Testing
+@testable import Sync
+
+nonisolated final class Server: URLProtocol {
+  nonisolated(unsafe) static var seen: [String] = []
+  nonisolated(unsafe) static var changes = ""
+  nonisolated(unsafe) static var isDown = false
+  override class func canInit(with request: URLRequest) -> Bool { true }
+  override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+  override func stopLoading() {}
+  override func startLoading() {
+    if Self.isDown { client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)); return }
+    var body = ""
+    if let stream = request.httpBodyStream { stream.open(); var bytes = [UInt8](repeating: 0, count: 1000); let n = stream.read(&bytes, maxLength: 1000); body = String(decoding: bytes[0..<max(n, 0)], as: UTF8.self) }
+    Self.seen.append("\\(request.httpMethod!) \\(request.url!.path())\\(request.url!.query().map { "?" + $0 } ?? "") \\(body)")
+    let answer = request.httpMethod == "PATCH" ? "{ \\"id\\": \\"0B6F4C1E-5D0A-4F0E-9A51-3F1F3F7F6A10\\", \\"name\\": \\"Milk\\", \\"done\\": true }" : Self.changes
+    client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+    client?.urlProtocol(self, didLoad: Data(answer.utf8)); client?.urlProtocolDidFinishLoading(self)
+  }
+}
+
+@MainActor @Test func worksWithoutAConnectionAndCatchesUp() async throws {
+  UserDefaults.standard.removeObject(forKey: "marker")
+  let container = try ModelContainer(for: LocalItem.self, PendingChange.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+  let context = container.mainContext
+  let settings = URLSessionConfiguration.ephemeral
+  settings.protocolClasses = [Server.self]
+  let sync = ShoppingSync(context: context, api: APIClient(baseURL: URL(string: "https://test")!, session: URLSession(configuration: settings)))
+
+  let milkId = UUID(uuidString: "0B6F4C1E-5D0A-4F0E-9A51-3F1F3F7F6A10")!
+  let milk = LocalItem(id: milkId, name: "Milk", done: false)
+  let bread = LocalItem(id: UUID(), name: "Bread", done: false)
+  context.insert(milk); context.insert(bread); try context.save()
+
+  Server.isDown = true
+  try sync.setDone(milk, true)
+  await #expect(throws: URLError.self) { try await sync.sync() }
+  #expect(try context.fetchCount(FetchDescriptor<PendingChange>()) == 1, "the change waits")
+  #expect(milk.done)
+
+  Server.isDown = false
+  let tea = UUID()
+  Server.changes = "{ \\"changed\\": [{ \\"id\\": \\"\\(milkId)\\", \\"name\\": \\"Oat milk\\", \\"done\\": true }, { \\"id\\": \\"\\(tea)\\", \\"name\\": \\"Tea\\", \\"done\\": false }], \\"deleted\\": [\\"\\(bread.id)\\"], \\"marker\\": \\"2026-12-22T06:30:00.123Z\\" }"
+  try await sync.sync()
+  let names = try context.fetch(FetchDescriptor<LocalItem>(sortBy: [SortDescriptor(\\.name)])).map { "\\($0.name) \\($0.done)" }
+  print("SYNC", Server.seen, names)
+  #expect(names == ["Oat milk true", "Tea false"])
+  #expect(try context.fetchCount(FetchDescriptor<PendingChange>()) == 0)
+  #expect(Server.seen.first?.hasPrefix("PATCH /items/0B6F4C1E") == true)
+
+  Server.changes = "{ \\"changed\\": [], \\"deleted\\": [], \\"marker\\": \\"later\\" }"
+  try await sync.sync()
+  print("SYNC second", Server.seen.last ?? "")
+  #expect(UserDefaults.standard.string(forKey: "marker") == "later")
+}`);
+const live = app('mb-14');
+put('Apple/Sources/Live/Lesson.swift', `${F}${contract}\nenum Backend { static let url = URL(string: "http://localhost:4055")! }\n${live.slice(0, live.indexOf('struct LiveListView'))}`);
+put('Apple/Tests/LiveTests/Tests.swift', `import Foundation
+import Testing
+@testable import Live
+
+// node sse.mjs sends one item every 700 milliseconds, and then ends the connection
+@MainActor @Test func hearsEveryChangeAtOnce() async throws {
+  var heard: [(String, Duration)] = []
+  let start = ContinuousClock.now
+  try await listen(to: 7) { heard.append(($0.name, ContinuousClock.now - start)) }
+  print("LIVE", heard.map { "\\($0.0) after \\($0.1)" })
+  #expect(heard.map(\\.0) == ["Milk", "Bread", "Tea"])
+  if heard.count == 3 { #expect(heard[0].1 < .milliseconds(1200) && heard[2].1 - heard[0].1 > .milliseconds(1000)) }
+}`);
+put('Apple/Sources/Errors/Lesson.swift', F + app('mb-9'));
+put('Apple/Tests/ErrorsTests/Tests.swift', `import Foundation
+import Testing
+@testable import Errors
+
+@MainActor @Test func findsTheRightReaction() {
+  func answer(_ status: Int, _ body: String) -> Problem {
+    problem(in: HTTPURLResponse(url: URL(string: "https://test")!, statusCode: status, httpVersion: nil, headerFields: ["X-Request-ID": "7f3c"])!, body: Data(body.utf8))
+  }
+  #expect(Trouble(URLError(.notConnectedToInternet)) == .offline)
+  #expect(Trouble(answer(401, "")) == .signedOut)
+  #expect(Trouble(answer(401, "{ \\"title\\": \\"Please sign in\\", \\"status\\": 401 }")) == .signedOut)
+  #expect(Trouble(answer(409, "{ \\"title\\": \\"x\\", \\"status\\": 409, \\"code\\": \\"list_full\\" }")) == .listFull)
+  #expect(Trouble(answer(400, "{ \\"status\\": 400, \\"code\\": \\"invalid_input\\", \\"fields\\": [\\"name\\"] }")) == .input(fields: ["name"]))
+  #expect(Trouble(answer(400, "{ \\"detail\\": \\"Failed to read request\\", \\"status\\": 400, \\"title\\": \\"Bad Request\\" }")) == .input(fields: []))
+  #expect(Trouble(answer(500, "{ \\"error\\": \\"Internal Server Error\\", \\"path\\": \\"/crash\\", \\"status\\": 500 }")) == .server(reference: "7f3c"))
+  #expect(Trouble(answer(502, "<html>")) == .server(reference: "7f3c"))
+  #expect(Trouble(CocoaError(.fileNoSuchFile)) == .server(reference: nil))
+  print("ERRORS", String(localized: Trouble.listFull.message))
+}`);
+put('Apple/Sources/Version/Lesson.swift', `import SwiftUI\n${client}\n${app('mb-17').replace('private func isOlder', 'func isOlder').replace('let installed = Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "0"', 'let installed = UserDefaults.standard.string(forKey: key) ?? "0"')}`);
+put('Apple/Tests/VersionTests/Tests.swift', `import SwiftUI
+import Testing
+@testable import Version
+
+@MainActor @Test func comparesVersionsLikePeople() {
+  let gate = UpdateGate(api: APIClient(baseURL: URL(string: "https://test")!)) { Text("x") }
+  for (installed, minimum, older) in [("1.9", "1.10", true), ("1.10", "1.9", false), ("2.3", "2.3", false), ("2.3", "2.3.1", true), ("3", "2.9", false)] {
+    UserDefaults.standard.set(installed, forKey: "CFBundleShortVersionString")
+    #expect(gate.isOlder(than: minimum) == older, "\\(installed) and \\(minimum)")
+  }
+  // a missing part
+  UserDefaults.standard.set("2.3", forKey: "CFBundleShortVersionString")
+  print("VERSION 2.3 is older than 2.3.0:", gate.isOlder(than: "2.3.0"))
+}`);
 console.log('written');

@@ -570,7 +570,7 @@ import Testing
 @testable import Shopping
 
 // Catches every request, so no test needs a network
-final class FakeNetwork: URLProtocol {
+nonisolated final class FakeNetwork: URLProtocol {
   nonisolated(unsafe) static var answer: (status: Int, body: String) = (200, "{}")
 
   override class func canInit(with request: URLRequest) -> Bool { true }
@@ -587,7 +587,7 @@ final class FakeNetwork: URLProtocol {
   }
 }
 
-@Suite(.serialized)
+@MainActor @Suite(.serialized)
 struct ShoppingStoreTests {
   let store: ShoppingStore
 
