@@ -31,9 +31,15 @@ jobs:
           npm install express@5 pg zod jose helmet express-rate-limit @aws-sdk/client-s3 @aws-sdk/s3-request-presigner 2>&1 | tail -3
           npm ls --depth=0
           timeout 120 node --test --test-reporter=spec basics.test.mjs 2>&1 | tail -n 400 || true
-          docker run -d --name s3 -p 9000:9000 quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z server /data || true
-          sleep 3; docker logs s3 2>&1 | tail -3 || true
-          curl -s -o /dev/null localhost:9000 && export S3=http://localhost:9000
+          mkdir -p /tmp/s3data && chmod 777 /tmp/s3data
+          docker run -d --name s3a -p 9000:7070 -v /tmp/s3data:/data -e ROOT_ACCESS_KEY=minioadmin -e ROOT_SECRET_KEY=minioadmin versity/versitygw:latest posix /data || true
+          docker run -d --name s3b -p 9001:9000 -e RUSTFS_ACCESS_KEY=minioadmin -e RUSTFS_SECRET_KEY=minioadmin rustfs/rustfs:latest /data || true
+          docker run -d --name s3c -p 9002:9090 adobe/s3mock:latest || true
+          sleep 8; for c in s3a s3b s3c; do echo "--- $c"; docker logs $c 2>&1 | tail -4; done || true
+          for port in 9000 9001 9002; do
+            echo "##### storage on port $port"
+            curl -s -o /dev/null localhost:$port && S3=http://localhost:$port timeout 60 node --test --test-reporter=spec --test-name-pattern="real upload" mobile.test.mjs 2>&1 | grep -v "^ℹ" | head -40 || true
+          done
           timeout 120 node --test --test-reporter=spec mobile.test.mjs 2>&1 | tail -n 400 || true
   docker-node:
     runs-on: ubuntu-latest
