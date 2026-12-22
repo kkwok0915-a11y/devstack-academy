@@ -32,3 +32,4 @@ verify/spring/**/target/
 verify/spring/broken1/
 verify/spring/broken2/
 verify/docker-spring/target/
+verify/swift/work/

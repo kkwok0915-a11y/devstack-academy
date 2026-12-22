@@ -92,3 +92,23 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - run: |
           verify/docker-spring/run.sh || true
+  swift-linux:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          node verify/swift/extract.mjs || true
+          docker run --rm -v $PWD:/repo -w /repo swift:latest verify/swift/linux.sh || true
+  swift-mac:
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26-intel, macos-26] }
+    name: swift-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: verify/swift/mac.sh || true
