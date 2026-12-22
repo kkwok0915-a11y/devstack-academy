@@ -30,4 +30,28 @@ jobs:
           npm install express@5 pg zod jose helmet express-rate-limit @aws-sdk/client-s3 @aws-sdk/s3-request-presigner 2>&1 | tail -3
           npm ls --depth=0
           node --test --test-reporter=spec basics.test.mjs 2>&1 | tail -n 400 || true
+          docker run -d --name s3 -p 9000:9000 minio/minio:RELEASE.2025-04-22T22-12-26Z server /data >/dev/null && sleep 3
+          export S3=http://localhost:9000
           node --test --test-reporter=spec mobile.test.mjs 2>&1 | tail -n 400 || true
+  docker-node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: |
+          set +e
+          node verify/docker-node/prepare.mjs
+          cd verify/docker-node/work
+          npm install --package-lock-only 2>&1 | tail -1
+          for f in Dockerfile Dockerfile.exercise Dockerfile.npm; do
+            echo "=== $f"; docker build -q -f $f -t check:$f . ; docker image inspect check:$f --format '{{.Size}}'
+            docker run -d --name c -p 3000:3000 check:$f; sleep 2; curl -s localhost:3000/health; echo
+            curl -s localhost:3000/slow > slow.txt & sleep 0.5
+            /usr/bin/time -f "stop took %es" docker stop c; docker inspect c --format 'exit code {{.State.ExitCode}}'; echo "slow answer: $(cat slow.txt)"; docker logs c 2>&1 | tail -3; docker rm c
+          done
+          echo "=== a small change in the code, built again"; echo "// changed" >> src/server.js; docker build --progress=plain . 2>&1 | grep -E "CACHED|npm ci|DONE" | head
+          echo "=== compose"; cd compose; docker compose up -d; sleep 5; export PGPASSWORD=only-for-development
+          psql -h localhost -U shop shop -c "CREATE TABLE t (x int)" -c "INSERT INTO t VALUES (1)"
+          docker compose down; docker compose up -d; sleep 4; psql -h localhost -U shop shop -c "SELECT * FROM t"; docker compose logs | tail -5; docker compose down -v

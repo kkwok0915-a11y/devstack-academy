@@ -13,6 +13,7 @@ import { code, exercise, solution, swap } from '../lessons.mjs';
 
 const run = promisify(execFile);
 const DATABASE_URL = process.env.DATABASE_URL;
+delete process.env.NODE_TEST_CONTEXT; // so that a test can start "node --test" itself
 const here = new URL('./work/', import.meta.url);
 
 function project(name, files) {

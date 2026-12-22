@@ -429,7 +429,7 @@ func upload(_ photo: UIImage, for itemId: UUID, api: APIClient) async throws {
         code: `import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
-const storage = new S3Client({});
+const storage = new S3Client({ requestChecksumCalculation: 'WHEN_REQUIRED' });
 
 app.post('/items/:id/photo', async (req, res) => {
   await checkMember(req.userId, req.params.id);
@@ -448,6 +448,7 @@ app.post('/items/:id/photo', async (req, res) => {
   res.status(201).json({ url, key });
 });`,
         notes: [
+          ["requestChecksumCalculation: 'WHEN_REQUIRED'", 'Otherwise the address contains the checksum of an empty file, and the photo does not match it.'],
           ['await checkMember(', 'The permission is checked here. Whoever has the address can upload.'],
           ['expiresIn: 300', 'The address is worthless after five minutes.'],
           ["signableHeaders: new Set(['content-type'])", 'Makes the type part of the signature, so that nobody can upload something else.'],

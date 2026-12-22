@@ -14,6 +14,7 @@ import { mobileServer } from './mobile-server.mjs';
 
 const run = promisify(execFile);
 const DATABASE_URL = process.env.DATABASE_URL;
+delete process.env.NODE_TEST_CONTEXT; // so that a test can start "node --test" itself
 const work = new URL('./work/mobile/', import.meta.url).pathname;
 mkdirSync(work, { recursive: true });
 writeFileSync(`${work}package.json`, '{"type":"module"}');
@@ -183,6 +184,35 @@ test('mb-12: a signed address for uploads', async () => {
   assert.match(ticket.body.key, /^photos\/[0-9a-f-]{36}\.jpg$/);
   assert.equal(url.searchParams.get('X-Amz-Expires'), '300');
   assert.match(url.searchParams.get('X-Amz-SignedHeaders'), /content-type/);
+  assert.equal(url.searchParams.get('x-amz-checksum-crc32'), null, 'no checksum of an empty file');
+});
+
+test('mb-12: a real upload with the signed address', { skip: !process.env.S3 }, async () => {
+  const { S3Client, CreateBucketCommand, HeadObjectCommand } = await import('@aws-sdk/client-s3');
+  const settings = { endpoint: process.env.S3, region: 'us-east-1', forcePathStyle: true, credentials: { accessKeyId: 'minioadmin', secretAccessKey: 'minioadmin' } };
+  const s3 = new S3Client(settings);
+  await s3.send(new CreateBucketCommand({ Bucket: 'shopping-photos' })).catch((e) => console.log(e.name));
+  const asSetting = JSON.stringify(settings).slice(1, -1);
+  const lesson = code('mb-12', 'Node.js');
+  const variants = { lesson: lesson.replace('new S3Client({', `new S3Client({ ${asSetting},`), 'without the setting': lesson.replace(/new S3Client\(\{.*?\}\)/, `new S3Client({ ${asSetting} })`) };
+  for (const [name, text] of Object.entries(variants)) {
+    writeFileSync(`${work}photo2.js`, `import express from 'express';\nconst app = express();\nconst checkMember = async () => {};\n${text}\napp.listen(3011, () => console.log('ready'));`);
+    const child = spawn('node', ['photo2.js'], { cwd: work, env: process.env });
+    child.stderr.on('data', (x) => console.log(String(x)));
+    await once(child.stdout, 'data');
+    const { body } = await ask('http://localhost:3011/items/1/photo', { method: 'POST' });
+    const put = (type) => fetch(body.url, { method: 'PUT', headers: { 'Content-Type': type }, body: Buffer.alloc(100_000, 1) });
+    const wrongType = await put('text/html');
+    const good = await put('image/jpeg');
+    console.log('mb-12 upload,', name, '| wrong type:', wrongType.status, '| jpeg:', good.status, (await good.text()).slice(0, 300));
+    if (name === 'lesson') {
+      assert.equal(wrongType.status, 403);
+      assert.equal(good.status, 200);
+      const head = await s3.send(new HeadObjectCommand({ Bucket: 'shopping-photos', Key: body.key }));
+      assert.deepEqual([head.ContentLength, head.ContentType], [100_000, 'image/jpeg']);
+    }
+    child.kill();
+  }
 });
 
 test('mb-13: a push message, sent to a stand-in for Apple', async () => {

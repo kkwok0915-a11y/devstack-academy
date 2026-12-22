@@ -26,3 +26,4 @@ dist-ssr
 .env*
 verify/node/work
 verify/node/node_modules
+verify/docker-node/work
