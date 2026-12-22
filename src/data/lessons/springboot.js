@@ -1453,7 +1453,7 @@ management:
 }`,
         notes: [
           ['ApplicationModules.of(ShopApplication.class)', 'Every package directly below the main class is a module.'],
-          ['modules.verify()', 'Fails with a clear message, such as "Module users depends on a non-exposed type in lists".'],
+          ['modules.verify()', "Fails with a clear message, such as: Module 'users' depends on non-exposed type ListRepository within module 'lists'."],
           ['writeDocumentation()', 'Draws diagrams from the real code, so they are never out of date.'],
         ],
       },

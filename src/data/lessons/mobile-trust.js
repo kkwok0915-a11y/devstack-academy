@@ -548,10 +548,15 @@ async function withRetry(send, tries) {
         name: 'iPhone app', lang: 'swift',
         code: `// What both servers send when something goes wrong
 struct Problem: Decodable, Error {
-  let status: Int
-  let code: String?
-  let fields: [String]?
-  let requestId: String?
+  var status: Int
+  var code: String?
+  var fields: [String]?
+  var requestId: String?
+}
+
+// Your API client throws this when the status is not between 200 and 299
+func problem(status: Int, body: Data) -> Problem {
+  (try? JSONDecoder().decode(Problem.self, from: body)) ?? Problem(status: status)
 }
 
 // What the app does about it
@@ -586,6 +591,7 @@ enum Trouble: Equatable {
   }
 }`,
         notes: [
+          ['?? Problem(status: status)', 'Some errors come without a body, for example from Spring Boot when the token is missing, or from a proxy in between.'],
           ['error is URLError ? .offline', 'There was no answer at all.'],
           ['case (_, "list_full")', 'Decides by the fixed word, and not by the text.'],
           ['LocalizedStringResource', 'A text that can be translated into every language of your app.'],

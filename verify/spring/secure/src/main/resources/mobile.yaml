@@ -8,6 +8,7 @@ spring:
           issuer-uri: https://login.example.com
           audiences: shopping-api
           jwk-set-uri: http://localhost:4020/.well-known/jwks.json
+          jws-algorithms: ES256
   mvc:
     problemdetails: { enabled: true }
     apiversion:
