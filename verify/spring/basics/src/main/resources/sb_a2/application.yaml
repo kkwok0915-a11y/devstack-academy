@@ -1,0 +1,7 @@
+spring:
+  http:
+    serviceclient:
+      prices:
+        base-url: "http://prices.internal:3000"
+        connect-timeout: 500ms
+        read-timeout: 2s

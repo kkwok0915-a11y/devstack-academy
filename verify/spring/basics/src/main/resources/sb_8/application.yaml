@@ -1,0 +1,16 @@
+# application.yaml
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  server:
+    port: 9090
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

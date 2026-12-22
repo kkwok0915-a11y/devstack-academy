@@ -64,3 +64,31 @@ jobs:
           echo "=== compose"; cd compose; docker compose up -d >/dev/null 2>&1; sleep 5; export PGPASSWORD=only-for-development
           psql -h localhost -U shop shop -c "CREATE TABLE t (x int)" -c "INSERT INTO t VALUES (1)"
           docker compose down 2>/dev/null; docker compose up -d 2>/dev/null; sleep 4; psql -h localhost -U shop shop -c "SELECT * FROM t"; docker compose logs | tail -5; docker compose down -v
+  spring:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25, cache: maven, cache-dependency-path: verify/spring/**/pom.xml }
+      - run: |
+          set +e
+          node verify/spring/extract.mjs
+          verify/spring/scripts.sh
+          psql -h localhost -U postgres -c "CREATE DATABASE shop_i2"
+          AWS=$(curl -s https://repo1.maven.org/maven2/software/amazon/awssdk/bom/maven-metadata.xml | grep -oP '(?<=<release>)[^<]+'); echo "AWS SDK $AWS"
+          sed -i "s#<version>2.40.0</version>#<version>$AWS</version>#" verify/spring/pom.xml
+          cd verify/spring
+          for m in basics; do
+            echo "##### $m"; timeout 700 mvn -B -ntp -q -pl $m test > /tmp/$m.txt 2>&1; echo "exit $?"
+            grep -E "ERROR|LESSON|Tests run|BUILD|raceful" /tmp/$m.txt | head -250
+          done

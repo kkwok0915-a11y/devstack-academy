@@ -27,3 +27,5 @@ dist-ssr
 verify/node/work
 verify/node/node_modules
 verify/docker-node/work
+verify/spring/scripts/
+verify/spring/**/target/

@@ -448,7 +448,7 @@ app.post('/items/:id/photo', async (req, res) => {
   res.status(201).json({ url, key });
 });`,
         notes: [
-          ["requestChecksumCalculation: 'WHEN_REQUIRED'", 'Otherwise the address contains the checksum of an empty file, and the photo does not match it.'],
+          ["requestChecksumCalculation: 'WHEN_REQUIRED'", 'Otherwise the address also contains the checksum of an empty file, and some storage services then refuse the photo.'],
           ['await checkMember(', 'The permission is checked here. Whoever has the address can upload.'],
           ['expiresIn: 300', 'The address is worthless after five minutes.'],
           ["signableHeaders: new Set(['content-type'])", 'Makes the type part of the signature, so that nobody can upload something else.'],

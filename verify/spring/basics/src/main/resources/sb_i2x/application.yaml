@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/shop
+    username: shop
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # check the tables, but do not change them
+
+shop:
+  max-items-per-list: 500
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+logging:
+  level:
+    root: warn
+
+# Files for Flyway, in db/migration:
+#   V1__create_items.sql
+#   V2__add_quantity.sql

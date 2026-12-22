@@ -1,0 +1,19 @@
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s   # let running requests finish
+
+management:
+  server:
+    port: 9090
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# The platform asks:
+#   /actuator/health/liveness    restart me?
+#   /actuator/health/readiness   send me requests?
