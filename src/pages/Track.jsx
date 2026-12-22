@@ -85,16 +85,14 @@ export default function Track({ track }) {
               ))}
             </ul>
           </SideCard>
-          {project && (
-            <SideCard title="Project">
-              <p>
-                <strong>{project.title}.</strong> {project.brief}
-              </p>
-              <a href={`#project-${track.id}`} className="btn btn-quiet w-full">
-                {stepsDone > 0 ? `${stepsDone} of ${project.steps.length} steps done` : 'See the steps'}
-              </a>
-            </SideCard>
-          )}
+          <SideCard title="Project">
+            <p>
+              <strong>{project.title}.</strong> {project.brief}
+            </p>
+            <a href={`#project-${track.id}`} className="btn btn-quiet w-full">
+              {stepsDone > 0 ? `${stepsDone} of ${project.steps.length} steps done` : 'See the steps'}
+            </a>
+          </SideCard>
           <SideCard title="Final exam">
             <p>
               {exam.size} questions from the whole track in {exam.minutes} minutes. Pass with {exam.pass}% to

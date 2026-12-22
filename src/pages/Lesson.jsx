@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { EXAMS, levelName, lessonsOf, trackById } from '../data/index.js';
-import { isPreparation, lessonAfter, nextLesson } from '../lib/progress.js';
+import { lessonAfter, nextIn, preparesFor } from '../lib/progress.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
@@ -128,11 +128,10 @@ function Challenge({ title, children }) {
 // What comes after the quiz: the next lesson, the checkpoint at the end of a level,
 // or the final exam at the end of the track.
 function whatIsNext(lesson, progress) {
-  // This lesson was only the preparation for another track, so do not stay in this one.
-  if (isPreparation(progress, lesson)) {
-    const next = nextLesson({ ...progress, lessons: [...progress.lessons, lesson.id] });
-    return { href: lessonLink(next), label: `Next: ${next.title}` };
-  }
+  // If this lesson only prepares you for another track, go on there.
+  const target = preparesFor(progress, lesson);
+  const prepared = target && nextIn({ ...progress, lessons: [...progress.lessons, lesson.id] }, target);
+  if (prepared) return { href: lessonLink(prepared), label: `Next: ${prepared.title}` };
 
   const after = lessonAfter(lesson);
   if (after?.tier === lesson.tier) return { href: lessonLink(after), label: `Next: ${after.title}` };

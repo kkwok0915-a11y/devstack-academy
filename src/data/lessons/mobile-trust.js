@@ -554,7 +554,7 @@ async function withRetry(send, tries) {
     read: [
       '"Error 500." "The operation could not be completed." Nobody knows what to do with such a message. A good one says what has happened, what is safe, and what to do next. For that, the app and the server have to work together.',
       { h: 'One format from both servers', p: 'Use problem details, the standard format from RFC 9457. It has a `title`, a `status` and a `detail`. Add a field of your own called `code`, with a fixed word such as `list_full`. The app decides by this word, and never by the text.' },
-      { h: 'The words come from the app', p: 'The server does not know the language of the phone, the size of the screen or what the person was just doing. So the server says `list_full`, and the app says: "This list is full. Remove something first, or start a second list."' },
+      { h: 'The words come from the app', p: 'The server does not know the language of the phone, the size of the screen or what the person was just doing. So the server says `list_full`, and the app says: "This list is full. Please remove something first."' },
       { h: 'Four kinds are enough', p: 'No connection: keep everything, and offer to try again. Not signed in: get a new token, or show the sign-in. Wrong input: mark the field, and never delete what somebody has typed. A problem on the server: say sorry, and say that it is not their fault. Most apps need nothing more than these four.' },
       { h: 'A number for support', p: 'Give each request an id, write it into every line of the log, and send it back in the header `X-Request-ID`. When something goes wrong, the app shows this id in small letters. When somebody writes to you, you find the right lines within seconds.' },
     ],

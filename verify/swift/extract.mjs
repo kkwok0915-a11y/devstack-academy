@@ -285,7 +285,7 @@ import Testing
   #expect(Trouble(CocoaError(.fileNoSuchFile)) == .server(reference: nil))
   print("ERRORS", String(localized: Trouble.listFull.message))
 }`);
-put('Apple/Sources/Version/Lesson.swift', `import SwiftUI\n${client}\n${app('mb-17').replace('private func isOlder', 'func isOlder').replace('let installed = Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "0"', 'let installed = UserDefaults.standard.string(forKey: key) ?? "0"')}`);
+put('Apple/Sources/Version/Lesson.swift', `import SwiftUI\n${client}\n${app('mb-17').replace('private func isOlder', 'func isOlder').replace('Bundle.main.object(forInfoDictionaryKey: key)', 'UserDefaults.standard.object(forKey: key)')}`);
 put('Apple/Tests/VersionTests/Tests.swift', `import SwiftUI
 import Testing
 @testable import Version

@@ -1069,7 +1069,7 @@ process.on('SIGTERM', () => {
       ['AbortSignal.timeout(5000)', 'After 5 seconds, `fetch` throws a `TimeoutError`.'],
       ["process.on('SIGTERM'", 'The platform asks the app to stop.'],
       ['.unref()', 'This timer alone does not keep the program alive.'],
-      ['server.close(', 'Takes no new requests, waits for the running ones, and then calls the function.'],
+      ['server.close(', 'Takes no new requests, waits for the running ones, and then calls the function. That can take a few seconds, because apps and browsers keep connections open for the next request.'],
       ['await pool.end()', 'The database comes last, because running requests still need it.'],
     ],
     keyPoints: ['Set a time limit for every call to another server.', 'Stop taking requests, finish the running ones, close the database.', 'Have a limit of your own for the case that something hangs.'],

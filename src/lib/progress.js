@@ -40,8 +40,8 @@ export const XP = {
   card: 5,
 };
 
-// A path with its exams gives 5,000 to 6,000 XP, "Mobile + backend" about 2,100, and the senior
-// skills about 2,700.
+// A path with its exams gives between 4,800 and 6,300 XP, "Mobile + backend" about 2,300, and
+// the senior skills about 2,700.
 const LEVELS = [
   { title: 'Novice', from: 0 },
   { title: 'Apprentice', from: 300 },
@@ -207,14 +207,17 @@ const tracksFor = (progress) =>
     ? [...PATHS[progress.path].tracks, ...PATHS[progress.path].then]
     : TRACKS.map((track) => track.id);
 
-// Some lessons of another track only prepare you for your path.
-export function isPreparation(progress, lesson) {
+// Some lessons of another track only prepare you for a track of your path. This is the id of
+// that track, or undefined for all other lessons.
+export function preparesFor(progress, lesson) {
   const tracks = tracksFor(progress);
-  return (
-    !tracks.includes(lesson.trackId) &&
-    tracks.some((trackId) => trackById[trackId].prepare?.includes(lesson.id))
-  );
+  if (tracks.includes(lesson.trackId)) return undefined;
+  return tracks.find((trackId) => trackById[trackId].prepare?.includes(lesson.id));
 }
+
+// The next lesson to take in a track, beginning with those that prepare you for it.
+export const nextIn = (progress, trackId) =>
+  openPreparation(progress, trackId)[0] ?? trackStats(progress, trackId).next;
 
 // Where "Continue" leads: the lesson you left open, then the rest of that track, then the
 // rest of your path, and at the end the tracks that come after it.
@@ -223,10 +226,10 @@ export function nextLesson(progress) {
   if (last && !progress.lessons.includes(last.id)) return last;
 
   const tracks = tracksFor(progress);
-  const goOn = last && !isPreparation(progress, last);
-  for (const trackId of goOn ? [last.trackId, ...tracks] : tracks) {
-    const { next } = trackStats(progress, trackId);
-    if (next) return openPreparation(progress, trackId)[0] ?? next;
+  if (last) tracks.unshift(preparesFor(progress, last) ?? last.trackId);
+  for (const trackId of tracks) {
+    const lesson = nextIn(progress, trackId);
+    if (lesson) return lesson;
   }
   return null;
 }
