@@ -1,5 +1,7 @@
 # DevStack Academy
 
+Live site: https://devstack-academy.vercel.app
+
 A website that takes a beginner to a professional level in **GitHub, React, Next.js, Swift and SwiftUI**, and then teaches the skills that a **senior developer** needs. There are also optional tracks for Spring Boot and Node.js.
 
 Every lesson has four steps:
