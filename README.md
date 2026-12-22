@@ -40,6 +40,14 @@ Open the address that appears in the terminal, usually http://localhost:5173.
 | `npm run lint` | Looks for common mistakes in the code |
 | `npm run build` | Creates the finished site in `dist` |
 
+## How a change goes live
+
+1. Make the change on a branch, and open a pull request.
+2. GitHub Actions runs the linter, the tests and a build (`.github/workflows/ci.yml`). Vercel adds a link to a private preview.
+3. Merge the pull request into `main`. Vercel runs the tests again, builds the site and puts it online (`vercel.json`).
+
+If a test or the build fails, the live site stays as it is. To go back to an older version, open the project in Vercel, choose a deployment that worked and roll back to it.
+
 ## Find your way around
 
 ```text
