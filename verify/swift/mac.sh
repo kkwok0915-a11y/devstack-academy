@@ -1,7 +1,11 @@
 #!/bin/bash
 # Everything, with the compiler and the libraries of Apple
 cd "$(dirname "$0")" || exit
-timeout() { perl -e 'alarm shift; exec @ARGV' "$@"; } # not part of macOS
+limited() { # seconds, file, command...
+  local s=$1 f=$2; shift 2; "$@" > "$f" 2>&1 & local p=$!
+  for _ in $(seq "$s"); do kill -0 $p 2>/dev/null || { wait $p; echo "exit $?"; return; }; sleep 1; done
+  echo "STOPPED after $s seconds"; pkill -P $p; kill $p; pkill xctest; pkill swiftpm-testing-helper
+}
 sw_vers; ls /Applications | grep -i "^xcode"
 XCODE=$(ls -d /Applications/Xcode_2[67]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1); [ -n "$XCODE" ] && export DEVELOPER_DIR=$XCODE/Contents/Developer
 xcodebuild -version; swift --version 2>&1 | head -2; node --version
@@ -19,10 +23,10 @@ for mode in "main actor by default:-default-isolation MainActor -enable-upcoming
   done
 done
 echo "##### tests"
-(cd work/Shopping && timeout 500 swift test 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\]|Building|Planning|Compiling|Emitting" | cut -c1-400 | tail -120)
+(cd work/Shopping && limited 240 /tmp/t1.txt swift test; cat /tmp/t1.txt | grep -vE "^\[[0-9]+/[0-9]+\]|Building|Planning|Compiling|Emitting" | cut -c1-400 | tail -120)
 echo "##### tests with Apple's libraries"
 node sse.mjs & SSE=$!
-(cd work/Apple && timeout 500 swift test 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\]|Building|Planning|Compiling|Emitting" | cut -c1-600 | tail -120)
+(cd work/Apple && limited 240 /tmp/t2.txt swift test; cat /tmp/t2.txt | grep -vE "^\[[0-9]+/[0-9]+\]|Building|Planning|Compiling|Emitting" | cut -c1-600 | tail -120)
 kill $SSE
 echo "##### probe"; swift probe.swift 2>&1 | cut -c1-300
 exit 0

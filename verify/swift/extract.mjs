@@ -128,13 +128,15 @@ struct Down: Error {}
   #expect(try await session.newToken(insteadOf: "a0") == "new")
 }
 
-@Test func repeatsOnlyWhatCanPass() async throws {
+@MainActor @Test func repeatsOnlyWhatCanPass() {
   #expect(mayPass(APIError.status(503)))
   #expect(!mayPass(APIError.status(400)))
   #expect(mayPass(URLError(.timedOut)))
   #expect(!mayPass(URLError(.badURL)))
   #expect(!mayPass(Down()))
+}
 
+@Test func triesThreeTimes() async throws {
   let counter = Counter()
   let start = ContinuousClock.now
   let answer: String = try await withRetry {
