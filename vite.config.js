@@ -5,6 +5,6 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // All lessons are part of the site, so it is a little larger than Vite's usual limit.
-  build: { chunkSizeWarningLimit: 800 },
+  // All lessons are part of the site: about 1 MB, or 300 KB on its way through the network.
+  build: { chunkSizeWarningLimit: 1200 },
 })

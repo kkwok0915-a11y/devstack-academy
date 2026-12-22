@@ -3,12 +3,24 @@ export const TIERS = ['Beginner', 'Intermediate', 'Advanced', 'Pro'];
 // A track can give its four levels names of its own, in `stages`.
 export const levelName = (track, tier) => track.stages?.[TIERS.indexOf(tier)].name ?? tier;
 
-// Both learning paths start with GitHub and lead to the senior skills. Backend tracks are optional.
-export const AFTER_PATHS = 'senior';
+// Every path starts with GitHub. `then` lists the tracks that follow after its certification.
 export const PATHS = {
-  web: { id: 'web', name: 'Web path', goal: 'Websites and web apps', summary: 'Build websites and web apps.', tracks: ['github', 'react', 'nextjs'], exam: 'path-web' },
-  ios: { id: 'ios', name: 'iOS path', goal: 'iPhone and iPad apps', summary: 'Build iPhone and iPad apps.', tracks: ['github', 'swift', 'swiftui'], exam: 'path-ios' },
+  web: {
+    id: 'web', name: 'Web path', goal: 'Websites and web apps', summary: 'Build websites and web apps.',
+    tracks: ['github', 'react', 'nextjs'], then: ['senior'], exam: 'path-web',
+  },
+  ios: {
+    id: 'ios', name: 'iOS path', goal: 'iPhone and iPad apps', summary: 'Build iPhone and iPad apps.',
+    tracks: ['github', 'swift', 'swiftui'], then: ['mobile', 'senior'], exam: 'path-ios',
+  },
+  backend: {
+    id: 'backend', name: 'Backend path', goal: 'Servers and APIs', summary: 'Build servers and APIs.',
+    tracks: ['github', 'nodejs', 'springboot'], then: ['mobile', 'senior'], exam: 'path-backend',
+  },
 };
+
+// `prepare` lists lessons of another track that a track builds on.
+const JAVASCRIPT_BASICS = ['rx-1', 'rx-2', 'rx-3'];
 
 export const TRACKS = [
   {
@@ -54,12 +66,44 @@ export const TRACKS = [
     needs: 'Swift, up to "Closures". A Mac with Xcode.',
   },
   {
+    id: 'nodejs', name: 'Node.js', code: 'No', lang: 'js',
+    description: 'Build servers with JavaScript: an API, a database, sign-in, tests and a container.',
+    headline: 'JavaScript on the server',
+    primer: 'Node.js runs JavaScript outside the browser. In this track, you write a server that keeps data in a database, knows who is asking and is ready for the internet. Websites and phone apps can both use it.',
+    pillars: ['One thread looks after thousands of people, because it never waits idly.', 'Check everything that comes from outside.', 'A server is finished when it can be tested, restarted and watched.'],
+    needs: 'Three JavaScript lessons from the React track.',
+    prepare: JAVASCRIPT_BASICS,
+  },
+  {
+    id: 'springboot', name: 'Spring Boot', code: 'Sb', lang: 'java',
+    description: 'Start with the basics of Java, and build servers the way many companies do.',
+    headline: 'Java servers with the wiring done for you',
+    primer: 'Many banks, shops and public offices run on Java and Spring. Spring Boot creates the parts of your server and connects them, so you can concentrate on the rules of your business. The first two lessons teach the Java that you need.',
+    pillars: ['Say what a class needs, and Spring brings it.', 'Let the database and transactions protect your data.', 'Use what is already there for security, monitoring and tests.'],
+    needs: 'Nothing. It begins with Java.',
+  },
+  {
+    id: 'mobile', name: 'Mobile + backend', code: 'Mb', lang: 'swift',
+    description: 'One iPhone app and its server, step by step, with Node.js and Spring Boot side by side.',
+    headline: 'How an app and its server work together',
+    primer: 'Mia and Tom share a shopping list. She adds milk on her phone, and it appears on his. This track follows that one app from its first request to its release. You see the Swift code of the app, and next to it the same server in Node.js and in Spring Boot.',
+    pillars: ['The app shows and asks. The server checks and decides.', 'Networks fail, so plan for no answer and for the same request twice.', 'Old versions of the app stay on phones for years, so change the server with care.'],
+    needs: 'SwiftUI or one of the backend tracks. Notes next to the code explain the other side.',
+    stages: [
+      { name: 'Connect', summary: 'Let the app and the server talk to each other.' },
+      { name: 'Trust', summary: 'Know who is asking, and refuse the rest.' },
+      { name: 'Live', summary: 'Work offline, and show changes at once.' },
+      { name: 'Together', summary: 'Plan, test and release both sides.' },
+    ],
+  },
+  {
     id: 'senior', name: 'Senior skills', code: 'Sr', lang: 'js',
     description: 'What the other tracks leave out: databases, security, architecture, running software and leading people.',
     headline: 'From writing code to owning the result',
-    primer: 'Knowing a framework well makes you a good developer. A senior role asks for more: code that others can change, systems that keep running and decisions that people can follow. These lessons work for websites and for iPhone apps. The examples use JavaScript and SQL.',
+    primer: 'Knowing a framework well makes you a good developer. A senior role asks for more: code that others can change, systems that keep running and decisions that people can follow. These lessons work for websites, for iPhone apps and for servers. The examples use JavaScript and SQL.',
     pillars: ['Own the problem, not only the ticket.', 'Every choice has a price, so say what it is.', 'Help the whole team get better.'],
-    needs: 'One finished path, or a few projects of your own. If you come from Swift, read the three JavaScript lessons in the React track first.',
+    needs: 'One finished path, or a few projects of your own. If JavaScript is new to you, read three lessons of the React track first.',
+    prepare: JAVASCRIPT_BASICS,
     stages: [
       { name: 'Craft', summary: 'Write code that other people can change.' },
       { name: 'Systems', summary: 'Understand everything behind the screen.' },
@@ -67,21 +111,5 @@ export const TRACKS = [
       { name: 'Leadership', summary: 'Plan, decide and help others grow.' },
     ],
     challengeTitle: 'Do it for real',
-  },
-  {
-    id: 'springboot', name: 'Spring Boot', code: 'Sb', lang: 'java', extra: true,
-    description: 'Build Java backends with dependency injection, databases and security.',
-    headline: 'Java servers with the wiring done for you',
-    primer: 'Spring creates the parts of your application and connects them, so you can concentrate on the rules of your business. This is an optional track for people who want to work on backends.',
-    pillars: ['Constructor injection keeps classes easy to test.', 'Spring Data and transactions protect your data.', 'Virtual threads and Actuator prepare you for production.'],
-    needs: 'Some Java.',
-  },
-  {
-    id: 'nodejs', name: 'Node.js', code: 'No', lang: 'js', extra: true,
-    description: 'Run JavaScript on a server, and understand the event loop, streams and memory.',
-    headline: 'JavaScript outside the browser',
-    primer: 'Node.js runs your JavaScript on one main thread and handles thousands of connections by never waiting idly. This is an optional track that goes well with Next.js.',
-    pillars: ['Non-blocking work lets one server handle many users.', 'Know the event loop to avoid surprising bugs.', 'Move heavy calculation to worker threads.'],
-    needs: 'The JavaScript lessons in the React track.',
   },
 ];

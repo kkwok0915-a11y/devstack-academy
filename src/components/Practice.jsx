@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, Lightbulb, Play, RotateCcw, X } from 'lucide-react';
+import { filesOf } from '../data/index.js';
 import { BLANK, acceptedAnswers, cleanCommand, isRightAnswer } from '../lib/answers.js';
 import { highlight } from '../lib/highlight.js';
 import { runJavaScript } from '../lib/runner.js';
@@ -141,6 +142,9 @@ function FillPractice({ lesson, language, onSolved }) {
 
 // ---------------- Type commands in a practice terminal ----------------
 
+// Programs that the practice terminal knows. A step can use others as well.
+const PROGRAMS = ['git', 'gh', 'npm', 'node', 'java', 'docker', 'curl'];
+
 function TerminalPractice({ lesson, onSolved }) {
   const { steps } = lesson.exercise;
   const [stepIndex, setStepIndex] = useState(0);
@@ -157,7 +161,8 @@ function TerminalPractice({ lesson, onSolved }) {
 
   function replyTo(text) {
     const [program, action] = text.split(' ');
-    if (!['git', 'gh', 'npm'].includes(program)) return `command not found: ${program}`;
+    const known = [...PROGRAMS, ...steps.map(({ answer }) => answer.split(' ')[0])];
+    if (!known.includes(program)) return `command not found: ${program}`;
     const [, expectedAction] = step.answer.split(' ');
     return action === expectedAction
       ? `Nearly. "${program} ${action}" is right, but check what comes after it.`
@@ -365,14 +370,15 @@ const KINDS = {
   decide: Decisions,
 };
 
-export default function Practice({ lesson, language, onSolved }) {
+export default function Practice({ lesson, onSolved }) {
   const Kind = KINDS[lesson.exercise.type];
+  const language = lesson.exercise.lang ?? filesOf(lesson)[0].lang;
   return (
     <div>
       <p className="mb-5 max-w-[65ch] text-lg">
         <Text>{lesson.exercise.prompt}</Text>
       </p>
-      <Kind lesson={lesson} language={lesson.exercise.lang ?? language} onSolved={onSolved} />
+      <Kind lesson={lesson} language={language} onSolved={onSolved} />
     </div>
   );
 }

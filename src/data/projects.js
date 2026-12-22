@@ -1,4 +1,4 @@
-// One build-it-yourself project per main track.
+// One build-it-yourself project per track.
 export const PROJECTS = {
   github: {
     title: 'A profile and a project other people can use',
@@ -72,6 +72,55 @@ export const PROJECTS = {
       'Install it on your own phone and use it for a week.',
     ],
     stretch: 'Add a Home Screen widget, and send the app to friends with TestFlight.',
+  },
+  nodejs: {
+    title: 'A reading list with an API',
+    brief: 'Build the server for an app in which people save articles that they want to read later.',
+    steps: [
+      'Create the project with `"type": "module"`, a .gitignore and a `dev` script, and push it to GitHub.',
+      'Write routes that list, add, change and delete articles.',
+      'Check every input with Zod, and send all errors in the same format.',
+      'Save the articles in PostgreSQL, and put the tables into numbered SQL files.',
+      'Add sign-in, and make sure that people see only their own articles.',
+      'Test the API with real requests, also as a second person.',
+      'Fetch the title of each page in a background job, with a time limit.',
+      'Put the server into a container and deploy it. Then stop it in the middle of a request.',
+    ],
+    stretch: 'Send more and more requests to it, until something becomes slow. Find out what it is, and fix it.',
+  },
+  springboot: {
+    title: 'A booking system for a small gym',
+    brief: 'Build a server on which people book places in classes. No class may ever have more people than places.',
+    steps: [
+      'Create the project on start.spring.io, and push it to GitHub.',
+      'Create the tables with Flyway, and read them with Spring Data JPA.',
+      'Show the classes of the week, with the number of free places, in a single query.',
+      'Book a place in one transaction, and refuse it when the class is full.',
+      'Send 50 bookings for the last place at the same moment. Only one of them may succeed.',
+      'Check the input, and answer errors with problem details.',
+      'Protect it with tokens, so that people can cancel only their own bookings.',
+      'Send a confirmation with an event, after the booking is saved.',
+      'Write tests for the rules, for the web part and for the queries.',
+      'Add health and metrics, and build a container.',
+    ],
+    stretch: 'Split it into modules with Spring Modulith, and let a test guard the borders.',
+  },
+  mobile: {
+    title: 'A shared shopping list',
+    brief: 'Build the app from this track for real: a list that several people share. Choose Node.js or Spring Boot for the server.',
+    steps: [
+      'Write the contract for lists and items before you write any code.',
+      'Build the server, and try it with `curl`.',
+      'Build the app with an API client, and design all four states of the list.',
+      'Run it on a real iPhone, with the server on your Mac.',
+      'Add sign-in, keep the refresh token in the Keychain, and check on the server who belongs to a list.',
+      'Let the app choose the ids, and send a request again when the answer gets lost.',
+      'Make it work in flight mode, and send the changes later.',
+      'Show the changes of other people at once while the list is open.',
+      'Write a contract test for the server, and a test for the app with a fake network.',
+      'Put the server online, and use the app with two friends for a week.',
+    ],
+    stretch: 'Build the same server a second time, in the other language. The contract test tells you when it is finished.',
   },
   senior: {
     title: 'Run one project like a senior developer',

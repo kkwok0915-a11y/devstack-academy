@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { EXAMS, levelName, lessonsOf, trackById } from '../data/index.js';
-import { lessonAfter } from '../lib/progress.js';
+import { lessonAfter, nextIn, preparesFor } from '../lib/progress.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
 import CodeStudy from '../components/CodeStudy.jsx';
+import Flow from '../components/Flow.jsx';
 import Practice from '../components/Practice.jsx';
 import Quiz from '../components/Quiz.jsx';
 import { PageTitle } from '../components/Shell.jsx';
@@ -77,6 +78,8 @@ function Reading({ lesson }) {
         )
       )}
 
+      {lesson.flow && <Flow flow={lesson.flow} />}
+
       <section className="mt-10 rounded-lg bg-panel p-5 sm:p-6">
         <h2 className="text-xl">Remember</h2>
         <ul className="mt-3 space-y-2.5">
@@ -125,6 +128,11 @@ function Challenge({ title, children }) {
 // What comes after the quiz: the next lesson, the checkpoint at the end of a level,
 // or the final exam at the end of the track.
 function whatIsNext(lesson, progress) {
+  // If this lesson only prepares you for another track, go on there.
+  const target = preparesFor(progress, lesson);
+  const prepared = target && nextIn({ ...progress, lessons: [...progress.lessons, lesson.id] }, target);
+  if (prepared) return { href: lessonLink(prepared), label: `Next: ${prepared.title}` };
+
   const after = lessonAfter(lesson);
   if (after?.tier === lesson.tier) return { href: lessonLink(after), label: `Next: ${after.title}` };
 
@@ -143,7 +151,6 @@ function whatIsNext(lesson, progress) {
 export default function Lesson({ lesson, step: requestedStep }) {
   const { progress, actions } = useProgress();
   const track = trackById[lesson.trackId];
-  const language = lesson.lang ?? track.lang;
   const lessons = lessonsOf(track.id);
 
   const steps = ['read', 'code', ...(lesson.exercise ? ['practice'] : []), 'quiz'];
@@ -187,9 +194,9 @@ export default function Lesson({ lesson, step: requestedStep }) {
         <Steps lesson={lesson} steps={steps} current={step} isDone={isDone} />
 
         {step === 'read' && <Reading lesson={lesson} />}
-        {step === 'code' && <CodeStudy lesson={lesson} track={track} language={language} />}
+        {step === 'code' && <CodeStudy lesson={lesson} track={track} />}
         {step === 'practice' && (
-          <Practice lesson={lesson} language={language} onSolved={() => actions.solvePractice(lesson.id)} />
+          <Practice lesson={lesson} onSolved={() => actions.solvePractice(lesson.id)} />
         )}
         {step === 'quiz' && (
           <>

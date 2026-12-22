@@ -2,20 +2,35 @@
 
 Live site: https://devstack-academy.vercel.app
 
-A website that takes a beginner to a professional level in **GitHub, React, Next.js, Swift and SwiftUI**, and then teaches the skills that a **senior developer** needs. There are also optional tracks for Spring Boot and Node.js.
+A website that takes a beginner to a professional level in **GitHub, React, Next.js, Swift, SwiftUI, Node.js and Spring Boot**. It then shows how an **iPhone app and its server work together**, and teaches the skills that a **senior developer** needs.
 
 Every lesson has four steps:
 
 1. **Read** the idea in plain words, with the mistake most people make.
-2. **Code**: study a working example, line by line. You can edit and run many of them on the page. Some lessons for senior developers show a document instead.
+2. **Code**: study a working example, line by line. You can edit and run many of them on the page. When an app talks to a server, you see the code of both sides. Some lessons show a document instead.
 3. **Practise**: fill in missing code, use Git in a practice terminal, write a function that is tested for you, or decide what to do in a real situation.
 4. **Quiz**: three questions, with the reason behind each answer.
 
-Each level ends with a timed checkpoint exam. Each track has a final exam with a certificate, and the main tracks also have a project. Progress is saved in the browser, and you can back it up to a file.
+Each level ends with a timed checkpoint exam. Each track has a project and a final exam with a certificate, and each path has a certification exam. Progress is saved in the browser, and you can back it up to a file.
 
-## The learning path
+## The learning paths
 
-Everybody starts with GitHub. The web path goes on with React and Next.js, and the iOS path with Swift and SwiftUI. Both lead to the senior skills, which have four levels:
+| Path | Tracks | Then |
+| --- | --- | --- |
+| Web | GitHub, React, Next.js | Senior skills |
+| iOS | GitHub, Swift, SwiftUI | Mobile + backend, senior skills |
+| Backend | GitHub, Node.js, Spring Boot | Mobile + backend, senior skills |
+
+**Mobile + backend** follows one iPhone app and its server. The server is written twice, in Node.js and in Spring Boot:
+
+| Level | What it covers |
+| --- | --- |
+| Connect | The way of a request, the contract, JSON and Swift, a first app, your own Mac as the server |
+| Trust | Sign-in, tokens, bad connections, errors that help people |
+| Live | Long lists, working offline, photos, push messages, live updates |
+| Together | Choosing a backend, using both, old versions of the app, tracing, tests, fake apps |
+
+The **senior skills** also have four levels:
 
 | Level | What it covers |
 | --- | --- |
@@ -55,8 +70,8 @@ If a test or the build fails, the live site stays as it is. To go back to an old
 ```text
 src/
   data/         Everything people read: tracks, lessons, quizzes, flashcards, projects
-    lessons/    One file per track, core.js with the original 40 lessons,
-                and one file per level for the senior skills
+    lessons/    One file per track, one file per level for "Mobile + backend" and the
+                senior skills, and core.js with the original lessons
   pages/        One file per screen
   components/   Parts that several screens share
   lib/          Logic without a screen: progress, exams, code runner, highlighting
@@ -94,6 +109,15 @@ In `q()`, always write the right answer first. The site shuffles the options. Th
 There are four kinds of exercise: `fill`, `terminal`, `js` and `decide`. The comments in `src/data/lessons/helpers.js` explain each one.
 
 A lesson appears at the end of its track, in the order of the file. In the Next.js and GitHub tracks, set `order` to choose its position.
+
+Two more fields are useful when several programs work together. `src/data/lessons/mobile-connect.js` has examples of both:
+
+- `files` replaces `code` and `notes`, and shows several files next to each other: `[{ name: 'Node.js', lang: 'js', code: '…', notes: [['…', '…']] }]`.
+- `flow` draws who sends what to whom: `{ title: '…', steps: [['app', 'server', 'GET /items', 'What happens here']] }`. The names come from `src/data/parties.js`.
+
+## Change a track or a path
+
+`src/data/tracks.js` holds both. `PATHS` lists the tracks of each path, and in `then` those that follow after its certification. A track can list lessons of another track in `prepare`. They come first for everybody who has not learned that part yet.
 
 ## Built with
 

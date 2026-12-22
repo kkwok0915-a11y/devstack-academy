@@ -38,7 +38,7 @@ export default function Exams() {
 
       <h2 className="mt-12 text-2xl">Certifications</h2>
       <p className="mt-1 max-w-2xl">Questions from a whole learning path, Intermediate level and above.</p>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
         {Object.values(PATHS).map((path) => (
           <li key={path.id}>
             <ExamLink exam={examById[path.exam]} label={`${path.name} certification`} />
