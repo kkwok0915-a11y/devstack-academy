@@ -77,7 +77,7 @@ private struct ItemRow: View {
       Label {
         Text(item.name)
           .strikethrough(item.done)
-          .foregroundStyle(item.done ? .secondary : .primary)
+          .foregroundStyle(item.done ? Color.secondary : Color.primary)
       } icon: {
         Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
       }

@@ -1,0 +1,4 @@
+package com.example.shop.notifications;
+import com.example.shop.users.UserService;
+import org.springframework.stereotype.Component;
+@Component class NotAllowed { NotAllowed(UserService users) {} }

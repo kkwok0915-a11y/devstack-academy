@@ -1,0 +1,106 @@
+# Runs the examples of the lessons and the projects to download, with the newest versions of
+# everything. If something no longer works, GitHub sends an email. It runs on the first day
+# of each month, when a pull request changes these projects, and by hand:
+# Actions, "Monthly check", "Run workflow".
+name: Monthly check
+
+on:
+  schedule:
+    - cron: '23 4 1 * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['checks/**', 'downloads/**', '.github/workflows/monthly.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Node.js examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db: &database
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: latest }
+      - run: checks/node.sh
+
+  spring:
+    name: Spring Boot examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      db: *database
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: latest }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - run: checks/spring.sh
+
+  swift-linux:
+    name: Swift examples on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: node checks/swift/extract.mjs
+      - run: docker run --rm -v $PWD:/repo -w /repo swift:latest checks/swift-linux.sh
+      - run: docker run --rm -v $PWD:/repo -w /repo swift:latest checks/workbook.sh swift
+
+  swift-mac:
+    name: Swift examples on a Mac
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: latest }
+      - run: checks/swift-mac.sh compile
+        timeout-minutes: 25
+      - run: checks/swift-mac.sh test
+        if: ${{ !cancelled() }}
+        timeout-minutes: 18
+      - run: checks/workbook.sh swift
+        if: ${{ !cancelled() }}
+      - run: checks/workbook.sh swiftui
+        if: ${{ !cancelled() }}
+
+  downloads:
+    name: Spring workbook and both servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: latest }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - run: checks/workbook.sh spring
+      - run: checks/shopping-servers.sh
+        if: ${{ !cancelled() }}
+
+  app:
+    name: Shopping list app in the Simulator
+    runs-on: macos-26-intel
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: latest }
+      - run: checks/shopping-ios.sh
