@@ -1,0 +1,20 @@
+spring:
+  config:
+    # The settings for your own computer. On a real server, this file does not exist, and
+    # the values come from the environment.
+    import: optional:file:../dev.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${PGHOST}:5432/${PGDATABASE}
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+  mvc:
+    problemdetails.enabled: true
+  threads.virtual.enabled: true
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+shopping:
+  token-secret: ${TOKEN_SECRET}
+  demo-sign-in: ${DEMO_SIGN_IN:false}
+logging:
+  structured.format.console: ecs
