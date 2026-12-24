@@ -11,7 +11,7 @@ Every lesson has four steps:
 3. **Practise**: fill in missing code, use Git in a practice terminal, write a function that is tested for you, or decide what to do in a real situation.
 4. **Quiz**: three questions, with the reason behind each answer.
 
-Each level ends with a timed checkpoint exam. Each track has a project and a final exam with a certificate, and each path has a certification exam. Progress is saved in the browser, and you can back it up to a file. A daily review brings back the questions you missed and the flashcards you know, each time after a longer pause.
+Each level ends with a timed checkpoint exam. Most exam questions show code: choose what it does, type what it prints, or click the line with the mistake. Each track has a project and a final exam with a certificate, and each path has a certification exam. Progress is saved in the browser, and you can back it up to a file. A daily review brings back the questions you missed and the flashcards you know, each time after a longer pause.
 
 After the first visit, the site also works offline, and you can put it on the home screen of a phone. `tools/offline-plugin.js` writes the list of files for this into the finished site.
 
@@ -111,6 +111,22 @@ In `q()`, always write the right answer first. The site shuffles the options. Th
 There are four kinds of exercise: `fill`, `terminal`, `js` and `decide`. The comments in `src/data/lessons/helpers.js` explain each one.
 
 A lesson appears at the end of its track, in the order of the file. In the Next.js and GitHub tracks, set `order` to choose its position.
+
+### Exam questions with code
+
+`src/data/exams/` has the questions that appear only in exams, one file per track. There are three kinds, and `kinds.js` explains them:
+
+```js
+'rx-7': [
+  pick('What does the page show?', code`<p>{0 && 'Hi'}</p>`, ['0', 'Hi', 'Nothing', 'An error'], 'The reason.'),
+  typed('How many rows render?', code`…`, ['100', 'all'], 'The reason.'),
+  line('Which line is wrong?', code`
+const a = 1;
+a = 2; «`, 'The reason.'),
+],
+```
+
+Use `prints(code, answer, why)` for code that prints something. `npm test` runs the JavaScript ones and compares. `node checks/questions.mjs swift` (or `java`) does the same for the others, and the monthly check runs both. Give the wrong options about the same length as the right one, so that nobody can guess it.
 
 ### Exercises where people write everything themselves
 

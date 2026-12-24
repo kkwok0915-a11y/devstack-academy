@@ -1,19 +1,24 @@
 import { lessonById, questionById } from '../data/index.js';
+import { hasAnswer, isRight } from './grading.js';
 import { shuffle, shuffledOrder } from './shuffle.js';
 
-// Picks questions so that every lesson gets its turn before any lesson is asked twice.
+// Picks questions, and always from the lessons that have been asked the least so far.
 function pickQuestions(exam) {
-  const groups = {};
-  for (const id of shuffle(exam.pool)) {
-    (groups[questionById[id].lessonId] ??= []).push(id);
-  }
-  const byLesson = Object.values(groups);
-
+  const asked = {}; // lesson id -> number of questions
   const picked = [];
-  for (let round = 0; picked.length < exam.size; round += 1) {
-    const candidates = shuffle(byLesson.map((ids) => ids[round]).filter(Boolean));
-    picked.push(...candidates.slice(0, exam.size - picked.length));
+
+  function take(ids, count) {
+    const left = shuffle(ids);
+    for (let i = 0; i < count && left.length > 0; i += 1) {
+      const times = left.map((id) => asked[questionById[id].lessonId] ?? 0);
+      const [id] = left.splice(times.indexOf(Math.min(...times)), 1);
+      asked[questionById[id].lessonId] = Math.min(...times) + 1;
+      picked.push(id);
+    }
   }
+
+  take(exam.pool.code, exam.codeSize);
+  take(exam.pool.concepts, exam.size - picked.length);
   return shuffle(picked);
 }
 
@@ -22,9 +27,9 @@ export function startAttempt(exam, now = Date.now()) {
     examId: exam.id,
     questions: pickQuestions(exam).map((id) => ({
       id,
-      order: shuffledOrder(questionById[id].options),
+      order: shuffledOrder(questionById[id].options ?? []),
     })),
-    answers: {}, // question id -> index of the chosen option
+    answers: {}, // question id -> index of the option or the line, or the typed text
     flags: [], // ids of questions to look at again
     index: 0, // the question on screen
     startedAt: now,
@@ -36,8 +41,8 @@ export function startAttempt(exam, now = Date.now()) {
 export function gradeAttempt(attempt) {
   const items = attempt.questions.map(({ id, order }) => {
     const question = questionById[id];
-    const chosen = attempt.answers[id] ?? null;
-    return { question, order, chosen, correct: chosen === question.answer };
+    const chosen = hasAnswer(attempt.answers[id]) ? attempt.answers[id] : null;
+    return { question, order, chosen, correct: isRight(question, chosen) };
   });
   const correct = items.filter((item) => item.correct).length;
   const weakLessons = [
