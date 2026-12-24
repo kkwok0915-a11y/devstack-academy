@@ -1,4 +1,7 @@
 import { Check, X } from 'lucide-react';
+import { isRight } from '../lib/grading.js';
+import CodeBlock from './CodeBlock.jsx';
+import LinePicker from './LinePicker.jsx';
 import Text from './Text.jsx';
 
 // One option after the answer is known.
@@ -18,10 +21,38 @@ function RevealedOption({ text, isAnswer, isChosen }) {
   );
 }
 
-// The result of a question: right and wrong options, and the reason.
-export function AnsweredOptions({ question, order, chosen }) {
+// The code that a question is about. In a "line" question, the code itself is the answer.
+function QuestionCode({ question }) {
+  if (!question.code || question.kind === 'line') return null;
   return (
-    <>
+    <div className="mb-4">
+      <CodeBlock code={question.code} language={question.lang} />
+    </div>
+  );
+}
+
+function Result({ question, order, chosen }) {
+  if (question.kind === 'line') return <LinePicker question={question} chosen={chosen} />;
+  if (question.kind === 'typed') {
+    const isGood = isRight(question, chosen);
+    return (
+      <dl className="grid gap-2 sm:grid-cols-2">
+        {chosen !== null && (
+          <div className={`option flex-col gap-1! ${isGood ? 'option-right' : 'option-wrong'}`}>
+            <dt className="font-semibold">Your answer</dt>
+            <dd className="font-mono whitespace-pre-wrap">{chosen}</dd>
+          </div>
+        )}
+        {!isGood && (
+          <div className="option option-right flex-col gap-1!">
+            <dt className="font-semibold">Right answer</dt>
+            <dd className="font-mono whitespace-pre-wrap">{question.accepted[0]}</dd>
+          </div>
+        )}
+      </dl>
+    );
+  }
+  return (
       <ul className="space-y-2">
         {order.map((option) => (
           <RevealedOption
@@ -32,9 +63,18 @@ export function AnsweredOptions({ question, order, chosen }) {
           />
         ))}
       </ul>
+  );
+}
+
+// The result of a question: what was right and wrong, and the reason.
+export function AnsweredOptions({ question, order, chosen }) {
+  return (
+    <>
+      <QuestionCode question={question} />
+      <Result question={question} order={order} chosen={chosen} />
       <p className="mt-3">
         <strong>
-          {chosen === null ? 'Not answered. ' : chosen === question.answer ? 'Right. ' : 'Not quite. '}
+          {chosen === null ? 'Not answered. ' : isRight(question, chosen) ? 'Right. ' : 'Not quite. '}
         </strong>
         <Text>{question.why}</Text>
       </p>
@@ -42,9 +82,34 @@ export function AnsweredOptions({ question, order, chosen }) {
   );
 }
 
-// Options that you can still change. Used in exams.
+// An answer that you can still change
 export function OpenOptions({ question, order, chosen, onChoose, name }) {
+  if (question.kind === 'line') {
+    return <LinePicker question={question} chosen={chosen} onChoose={onChoose} name={name} />;
+  }
+  if (question.kind === 'typed') {
+    return (
+      <>
+        <QuestionCode question={question} />
+        <label className="block">
+          <span className="font-semibold">Your answer</span>
+          <textarea
+            rows={question.prints ? 3 : 1}
+            value={chosen ?? ''}
+            onChange={(event) => onChoose(event.target.value)}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="answer-field"
+          />
+        </label>
+      </>
+    );
+  }
   return (
+    <>
+    <QuestionCode question={question} />
     <div className="space-y-2">
       {order.map((option) => (
         <label
@@ -64,5 +129,6 @@ export function OpenOptions({ question, order, chosen, onChoose, name }) {
         </label>
       ))}
     </div>
+    </>
   );
 }

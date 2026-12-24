@@ -25,6 +25,8 @@ final class TwoPeopleTests: XCTestCase {
     let field = app.textFields["Add an item"]
     XCTAssert(field.waitForExistence(timeout: 10))
     field.tap()
+    // On a slow Mac, the first tap can come too early.
+    if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
     field.typeText(mias + "\n")
     let row = app.buttons[mias]
     XCTAssert(row.waitForExistence(timeout: 10))

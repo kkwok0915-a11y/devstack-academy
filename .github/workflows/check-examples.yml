@@ -244,3 +244,25 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: latest }
       - run: checks/shopping-ios.sh
+  exam-swift:
+    if: ${{ contains(github.event.head_commit.message, 'exam only') }}
+    runs-on: macos-26-intel
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: latest }
+      - run: node checks/questions.mjs swift || true
+  exam-java:
+    if: ${{ contains(github.event.head_commit.message, 'exam only') }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: latest }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - run: node checks/questions.mjs java || true

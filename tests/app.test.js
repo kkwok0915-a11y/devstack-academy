@@ -18,7 +18,7 @@ test('an exam never repeats a question and asks about every lesson it can', () =
   for (const exam of EXAMS) {
     const { questions } = startAttempt(exam);
     const lessons = new Set(questions.map(({ id }) => questionById[id].lessonId));
-    const available = new Set(exam.pool.map((id) => questionById[id].lessonId));
+    const available = new Set([...exam.pool.code, ...exam.pool.concepts].map((id) => questionById[id].lessonId));
 
     assert.equal(questions.length, exam.size, exam.id);
     assert.equal(new Set(questions.map(({ id }) => id)).size, exam.size, exam.id);

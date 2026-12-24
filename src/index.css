@@ -259,6 +259,51 @@
     display: none;
   }
   /* Documents: long lines wrap, and there are no line numbers */
+  /* Code in which every line is a choice */
+  .code-pick .code-line {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.25rem;
+    outline-offset: -2px;
+  }
+  .pick-open {
+    cursor: pointer;
+  }
+  .pick-open:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .pick-open:has(:focus-visible) {
+    outline: 2px solid var(--color-code-ink);
+  }
+  .pick-chosen {
+    background: rgb(255 255 255 / 0.24);
+    box-shadow: inset 4px 0 0 var(--color-code-ink);
+  }
+  .pick-chosen:hover {
+    background: rgb(255 255 255 / 0.24);
+  }
+  .pick-right {
+    background: rgb(34 160 90 / 0.4);
+    box-shadow: inset 4px 0 0 rgb(80 220 140);
+  }
+  .pick-wrong {
+    background: rgb(220 60 60 / 0.4);
+    box-shadow: inset 4px 0 0 rgb(255 130 130);
+  }
+  .answer-field {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 2px solid var(--color-mute);
+    border-radius: 0.375rem;
+    background: var(--color-ground);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    resize: vertical;
+  }
+
   .code-text .code-lines {
     width: auto;
     white-space: pre-wrap;

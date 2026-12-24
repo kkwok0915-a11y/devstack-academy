@@ -26,6 +26,7 @@ if [ "$1" = compile ]; then
   exit $failed
 fi
 
+part "Exam questions in Swift" node ../questions.mjs swift
 part "Lessons with tests" limit 420 swift test --package-path work/Shopping
 node sse.mjs > /dev/null 2>&1 & events=$!
 part "Lessons with Apple's libraries" limit 420 swift test --package-path work/Apple

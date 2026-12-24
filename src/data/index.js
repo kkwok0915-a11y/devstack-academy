@@ -20,6 +20,7 @@ import { LEADERSHIP_LESSONS } from './lessons/senior-leadership.js';
 import { BUILDS } from './builds.js';
 import { FLASHCARDS } from './cards.js';
 import { CHEAT_SHEETS } from './cheatsheets.js';
+import { EXAM_QUESTIONS } from './exams/index.js';
 import { PROJECTS } from './projects.js';
 import { WORKBOOKS } from './workbooks.js';
 
@@ -98,44 +99,90 @@ export const lessonsOf = (trackId) => LESSONS.filter((l) => l.trackId === trackI
 export const filesOf = (lesson) =>
   lesson.files ?? [{ code: lesson.code, lang: lesson.lang ?? trackById[lesson.trackId].lang, notes: lesson.notes }];
 
+const about = (lesson) => ({ lessonId: lesson.id, trackId: lesson.trackId, tier: lesson.tier });
+
+// The questions of the quizzes
 export const QUESTIONS = LESSONS.flatMap((lesson) =>
-  lesson.questions.map((question, i) => ({
+  lesson.questions.map((question, i) => ({ ...question, id: `${lesson.id}:${i}`, ...about(lesson) }))
+);
+
+// The questions with code, which appear only in exams
+export const CODE_QUESTIONS = LESSONS.flatMap((lesson) =>
+  (EXAM_QUESTIONS[lesson.id] ?? []).map((question, i) => ({
     ...question,
-    id: `${lesson.id}:${i}`,
-    lessonId: lesson.id,
-    trackId: lesson.trackId,
-    tier: lesson.tier,
+    id: `${lesson.id}:code-${i}`,
+    lang: question.lang ?? trackById[lesson.trackId].lang,
+    ...about(lesson),
   }))
 );
-export const questionById = Object.fromEntries(QUESTIONS.map((x) => [x.id, x]));
+export const questionById = Object.fromEntries([...QUESTIONS, ...CODE_QUESTIONS].map((x) => [x.id, x]));
 
 // ---------------- Exams ----------------
 const PASS = 80;
 
+// If the right option is the longest, people guess it. Exams leave these questions out, as long
+// as enough others are left.
+function fairest(questions, needed) {
+  const lead = ({ options, answer }) =>
+    options[answer].length - Math.max(...options.filter((_, i) => i !== answer).map((x) => x.length));
+  const sorted = questions.toSorted((a, b) => lead(a) - lead(b));
+  return sorted.filter((question, i) => i < needed || lead(question) <= 0);
+}
+
+// Most questions of an exam show code. The others come from the quizzes.
+function makeExam({ size, codeSize, isIn, ...exam }) {
+  const ids = (questions) => questions.map((x) => x.id);
+  const code = CODE_QUESTIONS.filter(isIn);
+  return {
+    ...exam,
+    size,
+    codeSize: Math.min(codeSize, code.length),
+    pool: { code: ids(code), concepts: ids(fairest(QUESTIONS.filter(isIn), size - codeSize + 2)) },
+    pass: PASS,
+  };
+}
+
 const checkpoints = TRACKS.flatMap((track) =>
-  TIERS.map((tier) => {
-    const pool = QUESTIONS.filter((x) => x.trackId === track.id && x.tier === tier);
-    const size = Math.min(10, pool.length);
-    return {
-      id: `${track.id}-${tier.toLowerCase()}`, kind: 'checkpoint', trackId: track.id, tier,
-      title: `${track.name}${track.stages ? ':' : ''} ${levelName(track, tier)} checkpoint`, pool: pool.map((x) => x.id), size, minutes: size, pass: PASS,
-    };
+  TIERS.map((tier) =>
+    makeExam({
+      id: `${track.id}-${tier.toLowerCase()}`,
+      kind: 'checkpoint',
+      trackId: track.id,
+      tier,
+      title: `${track.name}${track.stages ? ':' : ''} ${levelName(track, tier)} checkpoint`,
+      isIn: (x) => x.trackId === track.id && x.tier === tier,
+      size: 10,
+      codeSize: 6,
+      minutes: 15,
+    })
+  )
+);
+
+const finals = TRACKS.map((track) =>
+  makeExam({
+    id: `${track.id}-final`,
+    kind: 'final',
+    trackId: track.id,
+    title: `${track.name} final exam`,
+    isIn: (x) => x.trackId === track.id,
+    size: 20,
+    codeSize: 14,
+    minutes: 35,
   })
 );
 
-const finals = TRACKS.map((track) => ({
-  id: `${track.id}-final`, kind: 'final', trackId: track.id,
-  title: `${track.name} final exam`,
-  pool: QUESTIONS.filter((x) => x.trackId === track.id).map((x) => x.id),
-  size: 20, minutes: 25, pass: PASS,
-}));
-
-const certifications = Object.values(PATHS).map((path) => ({
-  id: path.exam, kind: 'path', pathId: path.id,
-  title: `${path.name} certification`,
-  pool: QUESTIONS.filter((x) => path.tracks.includes(x.trackId) && x.tier !== 'Beginner').map((x) => x.id),
-  size: 30, minutes: 40, pass: PASS,
-}));
+const certifications = Object.values(PATHS).map((path) =>
+  makeExam({
+    id: path.exam,
+    kind: 'path',
+    pathId: path.id,
+    title: `${path.name} certification`,
+    isIn: (x) => path.tracks.includes(x.trackId) && x.tier !== 'Beginner',
+    size: 30,
+    codeSize: 22,
+    minutes: 50,
+  })
+);
 
 export const EXAMS = [...checkpoints, ...finals, ...certifications];
 export const examById = Object.fromEntries(EXAMS.map((e) => [e.id, e]));

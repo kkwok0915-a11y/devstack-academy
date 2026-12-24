@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Clock, Flag, RotateCcw, X } from 'lucide-react';
 import { PATHS, lessonsOf, questionById, trackById } from '../data/index.js';
 import { gradeAttempt, startAttempt } from '../lib/exam.js';
+import { hasAnswer } from '../lib/grading.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
 import { useSessionState } from '../lib/storage.js';
@@ -45,6 +46,10 @@ function Intro({ exam, onStart }) {
         ))}
       </dl>
       <p className="mt-6">
+        {exam.codeSize} of the {exam.size} questions show code. You choose an answer, type what the code
+        does, or click the line with the mistake. Read it in your head, without running it.
+      </p>
+      <p className="mt-3">
         You can move between questions, change your answers and flag the ones you want to check again. The
         right answers appear when you finish. The clock keeps running if you leave the page.
       </p>
@@ -118,7 +123,7 @@ function Running({ exam, attempt, setAttempt, onFinish }) {
   const { questions, answers, flags, index } = attempt;
   const { id, order } = questions[index];
   const question = questionById[id];
-  const open = questions.filter((q) => answers[q.id] === undefined).length;
+  const open = questions.filter((q) => !hasAnswer(answers[q.id])).length;
   const isLast = index === questions.length - 1;
   const flagged = flags.includes(id);
 
@@ -138,7 +143,7 @@ function Running({ exam, attempt, setAttempt, onFinish }) {
       <nav aria-label="Questions" className="mt-4">
         <ol className="flex flex-wrap gap-1.5">
           {questions.map((q, i) => {
-            const answered = answers[q.id] !== undefined;
+            const answered = hasAnswer(answers[q.id]);
             const marked = flags.includes(q.id);
             return (
               <li key={q.id}>

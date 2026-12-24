@@ -31,8 +31,9 @@ export default function Exams() {
     <Page>
       <PageTitle>Exams</PageTitle>
       <p className="mt-3 max-w-2xl text-lg">
-        Checkpoints cover one level of a track, and a final exam covers all of it. Every exam has a time
-        limit, and you see the answers at the end. You need 80% to pass, and you can try as often as you
+        Checkpoints cover one level of a track, and a final exam covers all of it. In most questions you
+        read code: say what it does, or find the mistake. Every exam has a time limit, and you see the
+        answers at the end. You need 80% to pass, and you can try as often as you
         like.
       </p>
 
