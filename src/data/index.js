@@ -17,6 +17,7 @@ import { CRAFT_LESSONS } from './lessons/senior-craft.js';
 import { SYSTEMS_LESSONS } from './lessons/senior-systems.js';
 import { PRODUCTION_LESSONS } from './lessons/senior-production.js';
 import { LEADERSHIP_LESSONS } from './lessons/senior-leadership.js';
+import { BUILDS } from './builds.js';
 import { FLASHCARDS } from './cards.js';
 import { CHEAT_SHEETS } from './cheatsheets.js';
 import { PROJECTS } from './projects.js';
@@ -81,7 +82,9 @@ function buildTrack(trackId) {
   return list;
 }
 
-export const LESSONS = TRACKS.flatMap((track) => buildTrack(track.id));
+export const LESSONS = TRACKS.flatMap((track) => buildTrack(track.id)).map((lesson) =>
+  BUILDS[lesson.id] ? { ...lesson, build: BUILDS[lesson.id] } : lesson
+);
 
 export const trackById = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
 export const lessonById = Object.fromEntries(LESSONS.map((l) => [l.id, l]));

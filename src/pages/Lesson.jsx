@@ -196,7 +196,11 @@ export default function Lesson({ lesson, step: requestedStep }) {
         {step === 'read' && <Reading lesson={lesson} />}
         {step === 'code' && <CodeStudy lesson={lesson} track={track} />}
         {step === 'practice' && (
-          <Practice lesson={lesson} onSolved={() => actions.solvePractice(lesson.id)} />
+          <Practice
+            lesson={lesson}
+            onSolved={() => actions.solvePractice(lesson.id)}
+            onBuilt={() => actions.solveBuild(lesson.id)}
+          />
         )}
         {step === 'quiz' && (
           <>
