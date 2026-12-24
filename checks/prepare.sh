@@ -12,3 +12,12 @@ part() { # name, command...: runs it, and remembers whether it worked
   echo "::group::$name"; "$@"; local result=$?; echo "::endgroup::"
   if [ $result = 0 ]; then echo "✔ $name"; else echo "✖ $name"; echo "::error::$name"; failed=1; fi
 }
+
+# limit SECONDS command...: a command that hangs is stopped, with everything it has started
+limit() {
+  perl -e '
+    my $seconds = shift; my $child = fork;
+    if (!$child) { setpgrp(0, 0); exec @ARGV; exit 127 }
+    $SIG{ALRM} = sub { print "Stopped after $seconds seconds\n"; kill "KILL", -$child };
+    alarm $seconds; waitpid $child, 0; exit($? & 127 ? 1 : $? >> 8)' "$@"
+}

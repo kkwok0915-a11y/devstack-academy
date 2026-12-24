@@ -66,12 +66,16 @@ jobs:
   swift-mac:
     name: Swift examples on a Mac
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: latest }
-      - run: checks/swift-mac.sh
+      - run: checks/swift-mac.sh compile
+        timeout-minutes: 25
+      - run: checks/swift-mac.sh test
+        if: ${{ !cancelled() }}
+        timeout-minutes: 18
       - run: checks/workbook.sh swift
         if: ${{ !cancelled() }}
       - run: checks/workbook.sh swiftui
