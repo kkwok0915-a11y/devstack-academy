@@ -16,6 +16,7 @@ import {
   lessonById,
   lessonsOf,
 } from '../src/data/index.js';
+import { BUILDS } from '../src/data/builds.js';
 import { PARTIES } from '../src/data/parties.js';
 import { BLANK, acceptedAnswers, cleanCommand, isRightAnswer } from '../src/lib/answers.js';
 import { LANGUAGES, highlight } from '../src/lib/highlight.js';
@@ -157,5 +158,16 @@ test('every path names real tracks, and prepares people with real lessons', () =
     for (const id of track.prepare ?? []) {
       assert.ok(lessonById[id] && lessonById[id].trackId !== track.id, `${track.id}: ${id}`);
     }
+  }
+});
+
+test('the exercises without gaps have everything they need', () => {
+  const lessons = LESSONS.filter((lesson) => lesson.build);
+  assert.equal(lessons.length, Object.keys(BUILDS).length, 'an exercise belongs to no lesson');
+  for (const { id, build } of lessons) {
+    assert.ok(['react', 'html'].includes(build.type), id);
+    assert.ok(build.prompt && build.hint && build.starter !== build.solution, id);
+    assert.ok(build.type === 'html' || build.preview, `${id}: nothing to show`);
+    assert.ok(build.tests.length >= 2 && build.tests.every(([name, steps]) => name && steps), id);
   }
 });

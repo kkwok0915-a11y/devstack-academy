@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #fff; color: #17191c; font: 16px/1.5 system-ui, sans-serif; }
+      #preview { padding: 20px; }
+      /* The tests need a place that is really drawn, but nobody has to watch them. */
+      #stage { position: fixed; left: -5000px; top: 0; width: 600px; }
+      h1, h2, h3, p, ul { margin: 0 0 12px; }
+      button, input, select, textarea { font: inherit; padding: 6px 12px; }
+      .problem { color: #b02a1c; }
+    </style>
+  </head>
+  <body>
+    <div id="preview"></div>
+    <div id="stage" aria-hidden="true"></div>
+    <script>/* CODE */</script>
+  </body>
+</html>

@@ -110,6 +110,16 @@ There are four kinds of exercise: `fill`, `terminal`, `js` and `decide`. The com
 
 A lesson appears at the end of its track, in the order of the file. In the Next.js and GitHub tracks, set `order` to choose its position.
 
+### Exercises where people write everything themselves
+
+`src/data/builds.js` adds a second exercise to a lesson, below the one with gaps. People write a React component or a page, see it while they type, and run its tests. An entry looks like this:
+
+```js
+'rx-4': react('The task', 'starter code', '<WeatherCard />', [['What it checks', `await show(<WeatherCard />); await sees('31 °C');`]], 'a solution', 'a hint'),
+```
+
+The code runs in a sandboxed frame, which cannot reach the site or the saved progress. `src/frame/helpers.js` has everything that a test can use, and `src/frame/next.js` has small stand-ins for the parts of Next.js. `tools/frame-plugin.js` packs the frame into one file.
+
 Two more fields are useful when several programs work together. `src/data/lessons/mobile-connect.js` has examples of both:
 
 - `files` replaces `code` and `notes`, and shows several files next to each other: `[{ name: 'Node.js', lang: 'js', code: '…', notes: [['…', '…']] }]`.

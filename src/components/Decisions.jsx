@@ -31,8 +31,8 @@ function Choice({ choice, isStrongest, tried, revealed, onChoose, resultRef }) {
 
 // Situations in which you decide what to do, and see what happens next.
 // You can try again until you find the strongest choice. Then all results are shown.
-export default function Decisions({ lesson, onSolved }) {
-  const { steps } = lesson.exercise;
+export default function Decisions({ task, onSolved }) {
+  const { steps } = task;
   const [orders, setOrders] = useState(() => newOrders(steps));
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState([]); // the choices in this situation, in the order you made them

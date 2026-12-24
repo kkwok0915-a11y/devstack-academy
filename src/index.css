@@ -69,8 +69,8 @@
 }
 
 @theme inline {
-  --font-sans: "Atkinson Hyperlegible Next", Inter, system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: "Atkinson Hyperlegible Next Variable", Inter, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, Menlo, Consolas, monospace;
 
   --color-ground: var(--ground);
   --color-panel: var(--panel);

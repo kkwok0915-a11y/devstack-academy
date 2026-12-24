@@ -19,6 +19,7 @@ export const EMPTY = {
   lessons: [], // ids of finished lessons
   quiz: {}, // lesson id -> best number of correct answers
   practice: [], // ids of lessons with a solved exercise
+  builds: [], // ids of lessons whose second exercise is solved
   exams: {}, // exam id -> { best, attempts, passedOn }
   cards: [], // ids of flashcards you know
   steps: {}, // track id -> finished project steps
@@ -32,6 +33,7 @@ export const EMPTY = {
 export const XP = {
   lesson: 50,
   practice: 20,
+  build: 30,
   perfectQuiz: 15,
   checkpoint: 60,
   final: 150,
@@ -82,6 +84,7 @@ function clean(data) {
       wholeNumber(best, lessonById[id].questions.length)
     ),
     practice: knownIds(data.practice, (id) => isLesson(id) && Boolean(lessonById[id].exercise)),
+    builds: knownIds(data.builds, (id) => isLesson(id) && Boolean(lessonById[id].build)),
     exams: knownEntries(
       data.exams,
       (id) => Object.hasOwn(examById, id),
@@ -161,6 +164,7 @@ export function xpOf(progress) {
     progress.bonusXp +
     progress.lessons.length * XP.lesson +
     progress.practice.length * XP.practice +
+    progress.builds.length * XP.build +
     perfect * XP.perfectQuiz +
     exams +
     steps * XP.step +
@@ -251,6 +255,7 @@ export function createActions(setProgress) {
     openLesson: (id) => change(() => ({ last: id })),
     toggleLesson: (id) => change((p) => ({ lessons: toggle(p.lessons, id) })),
     solvePractice: (id) => change((p) => ({ practice: add(p.practice, id) })),
+    solveBuild: (id) => change((p) => ({ builds: add(p.builds, id) })),
 
     finishQuiz: (id, correct) =>
       change((p) => ({
