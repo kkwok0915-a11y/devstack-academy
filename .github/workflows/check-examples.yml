@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   node:
-    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -43,7 +43,7 @@ jobs:
           done
           timeout 120 node --test --test-reporter=spec mobile.test.mjs 2>&1 | tail -n 400 || true
   docker-node:
-    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -67,7 +67,7 @@ jobs:
           psql -h localhost -U shop shop -c "CREATE TABLE t (x int)" -c "INSERT INTO t VALUES (1)"
           docker compose down 2>/dev/null; docker compose up -d 2>/dev/null; sleep 4; psql -h localhost -U shop shop -c "SELECT * FROM t"; docker compose logs | tail -5; docker compose down -v
   spring:
-    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 20
@@ -86,7 +86,7 @@ jobs:
       - run: |
           verify/spring/run.sh || true
   docker-spring:
-    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -97,7 +97,7 @@ jobs:
       - run: |
           verify/docker-spring/run.sh || true
   swift-linux:
-    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 15
@@ -107,7 +107,7 @@ jobs:
           node verify/swift/extract.mjs || true
           docker run --rm -v $PWD:/repo -w /repo swift:latest bash -c "verify/swift/debug.sh; verify/swift/linux.sh" || true
   swift-mac:
-    if: ${{ !contains(github.event.head_commit.message, 'site only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'only') }}
     strategy:
       fail-fast: false
       matrix: { os: [macos-26-intel, macos-15-intel] }
@@ -120,6 +120,7 @@ jobs:
       - run: |
           if [ "${{ matrix.os }}" = macos-15-intel ]; then verify/swift/probe15.sh; else verify/swift/mac.sh; fi || true
   site:
+    if: ${{ contains(github.event.head_commit.message, 'site only') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 25
@@ -137,3 +138,19 @@ jobs:
           node s4.mjs; node s2.mjs; ls -la /tmp/shots | tail -40
       - uses: actions/upload-artifact@v4
         with: { name: shots, path: /tmp/shots }
+
+  lock: # 'one-off'
+    if: ${{ contains(github.event.head_commit.message, 'lock only') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: |
+          for p in sucrase @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono; do npm view $p name version license; done
+          cp lock/package.json lock/package-lock.json .
+          npm install --package-lock-only sucrase @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono
+          npm ci && npm audit || true
+          ls -la node_modules/@fontsource-variable/*/ node_modules/@fontsource-variable/*/files | head -60
+          cat node_modules/@fontsource-variable/atkinson-hyperlegible-next/index.css | head -40
+          echo "BEGIN"; tar cz package.json package-lock.json | base64 -w 200; echo "END"
