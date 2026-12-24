@@ -1,0 +1,4 @@
+package com.example.shop.users;
+import com.example.shop.lists.internal.ListRepository;
+import org.springframework.stereotype.Component;
+@Component class UsesInside { UsesInside(ListRepository lists) {} }
