@@ -15,7 +15,7 @@ let bad = 0; const ok = (n, x, y = '') => { if (!x) bad++; console.log(x ? 'ok  
 let p = await c.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
 await p.goto(URL0); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller);
 const cdp = await c.newCDPSession(p); const m = await cdp.send('Page.getAppManifest'); ok('manifest has no errors', m.errors.length === 0, m.errors);
-const inst = await cdp.send('Page.getInstallabilityErrors'); ok('can be installed', inst.installabilityErrors.length === 0, inst.installabilityErrors);
+const inst = await cdp.send('Page.getInstallabilityErrors'); ok('can be installed', inst.installabilityErrors.filter((e) => e.errorId !== 'in-incognito').length === 0, inst.installabilityErrors);
 await c.setOffline(true); server.closeAllConnections();
 await p.goto(URL0 + '#lesson-rx-6-practice'); await p.waitForSelector('h1'); ok('a lesson opens offline', (await p.locator('h1').innerText()) === 'State and events');
 ok('fonts are there', await p.evaluate(async () => { await document.fonts.load('16px "Atkinson Hyperlegible Next Variable"'); return document.fonts.check('16px "Atkinson Hyperlegible Next Variable"'); }));

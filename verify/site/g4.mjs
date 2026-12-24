@@ -131,7 +131,7 @@ for (const w of [1280, 1024, 1920]) {
 
 // ---- nothing is wider than the screen
 for (const w of [320, 360, 390, 768, 1024]) {
-  const p = await page({ w, h: 800, touch: w < 500 }); await p.goto(URL0); let n = 0;
+  const p = await page({ w, h: 800, touch: w < 500 }); await p.goto(URL0); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); let n = 0;
   const pages = ['', 'exams', 'cards', 'progress', ...d.TRACKS.flatMap((t) => [`track-${t.id}`, `cheats-${t.id}`, `project-${t.id}`, `exam-${t.id}-final`]), ...ids('nodejs', 'springboot', 'mobile').flatMap((i) => [`lesson-${i}`, `lesson-${i}-code`, `lesson-${i}-practice`, `lesson-${i}-quiz`])];
   for (const h of pages) { await go(p, h, 25); n++; const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) ok(`overflow ${w} ${h}`, false, String(o)); }
   ok(`no page is wider than ${w} (${n} pages)`, true); ok('no errors', !p.errors.length, p.errors); await p.context().close();

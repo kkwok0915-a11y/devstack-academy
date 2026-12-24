@@ -43,8 +43,11 @@ export const isApple =
 export function keepOffline() {
   if (isEmbedded || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Without it, the site works as before, but only with a connection.
-    });
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((registration) => registration.update()) // looks for a new version right away
+      .catch(() => {
+        // Without it, the site works as before, but only with a connection.
+      });
   });
 }
