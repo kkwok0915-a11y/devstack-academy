@@ -11,10 +11,19 @@ prepare)
   xcodebuild -version; xcrun simctl list devices available | grep -E "^--|iPhone" | head -20
   xcrun simctl list devices available -j | node -pe 'const d=JSON.parse(require("fs").readFileSync(0)).devices; Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([,v])=>v).filter(x=>x.name.startsWith("iPhone")).at(-1).udid' > /tmp/phone
   time limit 400 xcrun simctl bootstatus $(cat /tmp/phone) -b | tail -2
-  ( brew list postgresql@17 >/dev/null 2>&1 || brew install -q postgresql@17 ) > /tmp/brew.txt 2>&1; tail -1 /tmp/brew.txt
-  export PATH="$(brew --prefix postgresql@17)/bin:$PATH" LC_ALL=en_US.UTF-8
-  initdb -D /tmp/pg -U shop --auth=trust > /dev/null && pg_ctl -D /tmp/pg -l /tmp/pg.log -w start && createdb -h localhost -U shop shop
-  for f in database/*.sql; do psql -q -h localhost -U shop shop -f $f; done
+  mkdir -p /tmp/pgbin && (cd /tmp/pgbin && npm init -y >/dev/null && npm i embedded-postgres@latest pg 2>&1 | tail -2; ls node_modules/@embedded-postgres/*/native/bin
+  cat > start.mjs <<'JS'
+import EmbeddedPostgres from 'embedded-postgres';
+import { readFileSync, writeFileSync } from 'node:fs';
+const db = new EmbeddedPostgres({ databaseDir: '/tmp/pg', user: 'shop', password: 'only-for-development', port: 5432, persistent: false });
+await db.initialise(); await db.start(); await db.createDatabase('shop');
+const client = db.getPgClient('shop'); await client.connect();
+for (const f of process.argv.slice(2)) await client.query(readFileSync(f, 'utf8'));
+await client.end(); writeFileSync('/tmp/pg-ready', ''); setInterval(() => {}, 1e6);
+JS
+  )
+  nohup node /tmp/pgbin/start.mjs $PWD/database/1-schema.sql $PWD/database/2-demo-data.sql > /tmp/pg.log 2>&1 &
+  for i in $(seq 60); do [ -f /tmp/pg-ready ] && break; sleep 1; done; tail -3 /tmp/pg.log
   (cd server-node && npm ci --silent && nohup npm run dev > /tmp/node.log 2>&1 &) 
   for i in $(seq 40); do curl -fs localhost:3000/health && break; sleep 1; done; echo ;;
 build)
