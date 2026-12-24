@@ -7,6 +7,7 @@ import { useSessionState } from '../lib/storage.js';
 import Decisions from './Decisions.jsx';
 import { Hint, Message } from './Message.jsx';
 import Text from './Text.jsx';
+import WorkbookTask from './WorkbookTask.jsx';
 import WriteCode from './WriteCode.jsx';
 
 // ---------------- Fill in the missing code ----------------
@@ -295,10 +296,14 @@ export default function Practice({ lesson, onSolved, onBuilt }) {
   return (
     <div>
       <Task lesson={lesson} task={lesson.exercise} onSolved={onSolved} />
-      {lesson.build && (
+      {(lesson.build || lesson.inWorkbook) && (
         <section className="mt-12 border-t-4 border-line pt-5">
           <h2 className="mb-3 text-2xl">Now write it yourself</h2>
-          <Task lesson={lesson} task={lesson.build} name=":build" onSolved={onBuilt} />
+          {lesson.build ? (
+            <Task lesson={lesson} task={lesson.build} name=":build" onSolved={onBuilt} />
+          ) : (
+            <WorkbookTask lesson={lesson} />
+          )}
         </section>
       )}
     </div>
