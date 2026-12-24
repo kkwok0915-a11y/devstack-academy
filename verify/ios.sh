@@ -35,6 +35,6 @@ ui)
   run ShoppingUITests 600; tail -3 /tmp/node.log ;;
 pictures)
   xcrun xcresulttool export attachments --path $(ls -td /tmp/dd/Logs/Test/*.xcresult | head -1) --output-path /tmp/att | tail -2; n=100
-  for f in /tmp/att/*.png /tmp/att/*.jp*g /tmp/att/*.heic; do [ -f "$f" ] || continue; n=$((n+1)); sips -Z 900 -s format jpeg -s formatOptions 55 "$f" --out /tmp/s.jpg >/dev/null 2>&1; echo "PICTURE shot-$n.jpg"; base64 -b 200 -i /tmp/s.jpg; echo "PICTUREEND"; done ;;
+  for f in /tmp/att/*.png /tmp/att/*.jp*g /tmp/att/*.heic; do [ -f "$f" ] || continue; n=$((n+1)); sips -Z 900 -s format jpeg -s formatOptions 55 "$f" --out /tmp/s.jpg >/dev/null 2>&1; echo "PICTURE shot-$n.jpg"; base64 -b 1000 -i /tmp/s.jpg; echo; echo "PICTUREEND"; sleep 3; done ;;
 esac
 exit 0
