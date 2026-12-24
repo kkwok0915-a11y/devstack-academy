@@ -1,0 +1,17 @@
+{
+  "name": "shopping-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node --watch --env-file=../dev.env src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "jose": "^6.1.0",
+    "pg": "^8.16.0",
+    "zod": "^4.1.0"
+  }
+}

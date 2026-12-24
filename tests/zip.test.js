@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inflateRawSync } from 'node:zlib';
+import { EXAMPLE_APPS, WORKBOOKS } from '../src/data/workbooks.js';
 import { pack, projects } from '../tools/downloads-plugin.js';
 
 // Reads a zip file through its list at the end, as programs do
@@ -23,12 +24,13 @@ function unzip(file) {
 
 test('every download is a complete zip file with a guide, and without leftovers', async () => {
   const names = await projects();
-  assert.ok(names.length >= 3);
+  const linked = [...Object.values(WORKBOOKS), ...Object.values(EXAMPLE_APPS)].map(({ zip }) => zip.replace('.zip', ''));
+  assert.deepEqual(names.toSorted(), linked.toSorted());
   for (const name of names) {
     const files = unzip(await pack(name));
     assert.ok(files[`${name}/README.md`].includes('## Start'), name);
     for (const path of Object.keys(files)) {
-      assert.ok(path.startsWith(`${name}/`) && !/node_modules|\/target\/|\.build|\.env$/.test(path), path);
+      assert.ok(path.startsWith(`${name}/`) && !/node_modules|\/target\/|\.build|\/\.env$/.test(path), path);
     }
   }
 });

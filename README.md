@@ -127,9 +127,11 @@ Two more fields are useful when several programs work together. `src/data/lesson
 - `files` replaces `code` and `notes`, and shows several files next to each other: `[{ name: 'Node.js', lang: 'js', code: '…', notes: [['…', '…']] }]`.
 - `flow` draws who sends what to whom: `{ title: '…', steps: [['app', 'server', 'GET /items', 'What happens here']] }`. The names come from `src/data/parties.js`.
 
-### Workbooks to download
+### Projects to download
 
 Swift, SwiftUI and Spring Boot need a real computer, so their exercises are small projects in `downloads/`, with starter code, tests and solutions. `src/data/workbooks.js` says which file belongs to which lesson. `tools/downloads-plugin.js` packs every folder in `downloads/` into a zip file when the site is built.
+
+`downloads/shopping-list` is the complete app of the track "Mobile + backend". Its own README shows how to run and test it.
 
 `tools/checks/workbook.sh swift` (or `swiftui`, or `spring`) checks a workbook: every exercise has to fail with the starter code, and pass with the solution.
 

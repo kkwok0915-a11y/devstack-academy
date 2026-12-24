@@ -1,0 +1,230 @@
+openapi: 3.1.0
+info:
+  title: Shopping API
+  version: "1.0"
+  description: Both servers keep to this contract, so the app cannot tell them apart.
+servers:
+  - { url: "http://localhost:3000", description: Node.js }
+  - { url: "http://localhost:8080", description: Spring Boot }
+security: [{ accessToken: [] }]
+
+paths:
+  /health:
+    get:
+      summary: Can the server reach its database?
+      security: []
+      responses:
+        "200": { description: "Yes" }
+        "503": { description: "No" }
+
+  /auth/sign-in:
+    post:
+      summary: Sign in without a password, only for development
+      description: Answers with 404 unless DEMO_SIGN_IN is true.
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/Person" }
+      responses:
+        "200": { $ref: "#/components/responses/Tokens" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /auth/refresh:
+    post:
+      summary: Exchange a refresh token for new tokens. Each one works once.
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/RefreshToken" }
+      responses:
+        "200": { $ref: "#/components/responses/Tokens" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /auth/sign-out:
+    post:
+      summary: End the session of this refresh token
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/RefreshToken" }
+      responses:
+        "204": { description: Signed out, also if the token was unknown }
+
+  /lists:
+    get:
+      summary: The lists that you are a member of
+      responses:
+        "200":
+          description: Your lists, sorted by name
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lists]
+                properties:
+                  lists: { type: array, items: { $ref: "#/components/schemas/List" } }
+    post:
+      summary: Create a list. You become its first member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties: { name: { $ref: "#/components/schemas/Name" } }
+      responses:
+        "201":
+          description: The new list
+          content: { application/json: { schema: { $ref: "#/components/schemas/List" } } }
+        "400": { $ref: "#/components/responses/Problem" }
+
+  /lists/{listId}/members:
+    parameters: [{ $ref: "#/components/parameters/listId" }]
+    post:
+      summary: Share a list with somebody
+      requestBody: { $ref: "#/components/requestBodies/Person" }
+      responses:
+        "204": { description: Shared, also if the person was a member already }
+        "404": { $ref: "#/components/responses/Problem" }
+
+  /lists/{listId}/items:
+    parameters: [{ $ref: "#/components/parameters/listId" }]
+    get:
+      summary: The items of a list, oldest first
+      responses:
+        "200":
+          description: All items that are not deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Item" } }
+        "404": { $ref: "#/components/responses/Problem" }
+    post:
+      summary: Add an item. The app chooses the id, so it is safe to repeat this request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, name]
+              properties:
+                id: { type: string, format: uuid }
+                name: { $ref: "#/components/schemas/Name" }
+      responses:
+        "201": { $ref: "#/components/responses/Item" }
+        "200": { $ref: "#/components/responses/Item" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+
+  /lists/{listId}/events:
+    parameters: [{ $ref: "#/components/parameters/listId" }]
+    get:
+      summary: Stays open, and sends an event whenever something in this list has changed
+      description: |
+        The event only says that there is something new, for example `data: {"listId":7}`.
+        The app then asks for /changes. So there is one way in which news arrive, no matter
+        whether the phone was online or not.
+      responses:
+        "200": { description: Server-sent events, content: { text/event-stream: {} } }
+        "404": { $ref: "#/components/responses/Problem" }
+
+  /items/{itemId}:
+    parameters:
+      - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      summary: Tick an item off, or open it again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [done], properties: { done: { type: boolean } } }
+      responses:
+        "200": { $ref: "#/components/responses/Item" }
+        "404": { $ref: "#/components/responses/Problem" }
+    delete:
+      summary: Delete an item
+      responses:
+        "204": { description: "Gone, also if it was gone before" }
+
+  /changes:
+    get:
+      summary: Everything that has changed in your lists since the last time
+      parameters:
+        - name: since
+          in: query
+          description: The marker of the last answer. Leave it out the first time.
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: The news
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [changed, deleted, marker]
+                properties:
+                  changed: { type: array, items: { $ref: "#/components/schemas/Item" } }
+                  deleted: { type: array, items: { type: string, format: uuid } }
+                  marker: { type: string, format: date-time }
+
+components:
+  securitySchemes:
+    accessToken: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    listId: { name: listId, in: path, required: true, schema: { type: integer } }
+  requestBodies:
+    Person:
+      required: true
+      content:
+        application/json:
+          schema: { type: object, required: [userId], properties: { userId: { type: string } } }
+    RefreshToken:
+      required: true
+      content:
+        application/json:
+          schema: { type: object, required: [refreshToken], properties: { refreshToken: { type: string } } }
+  responses:
+    Item:
+      description: The item
+      content: { application/json: { schema: { $ref: "#/components/schemas/Item" } } }
+    Tokens:
+      description: Who you are, and your tokens
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [userId, access, refresh]
+            properties:
+              userId: { type: string }
+              access: { type: string, description: Valid for 10 minutes }
+              refresh: { type: string, description: Valid for 30 days }
+    Problem:
+      description: What went wrong
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+  schemas:
+    Name: { type: string, minLength: 1, maxLength: 100 }
+    List:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    Item:
+      type: object
+      required: [id, listId, name, done, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        listId: { type: integer }
+        name: { type: string }
+        done: { type: boolean }
+        createdAt: { type: string, format: date-time, description: "In UTC, with whole seconds" }
+    Problem:
+      type: object
+      required: [title, status, code]
+      properties:
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          description: |
+            signed_out, invalid_input, no_such_list, no_such_item, no_such_person, id_taken,
+            not_found or internal. New ones may be added.
+        fields: { type: array, items: { type: string }, description: "For invalid_input, if known" }
