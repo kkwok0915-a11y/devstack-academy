@@ -134,7 +134,7 @@ jobs:
           npm test 2>&1 | tail -12; npx vite build
           npm install --no-save playwright-core 2>&1 | tail -2
           cd verify/site
-          for t in g1 g2 g4 h1 h3 offline; do echo "##### $t"; timeout 600 node $t.mjs > /tmp/$t.txt 2>&1 || true; grep -v "^ok\|^        " /tmp/$t.txt | head -80; echo "ok lines: $(grep -c '^ok' /tmp/$t.txt)"; done
+          for t in g1 g2 g4 h1 h3 x2 offline; do echo "##### $t"; timeout 600 node $t.mjs > /tmp/$t.txt 2>&1 || true; grep -v "^ok\|^        " /tmp/$t.txt | head -80; echo "ok lines: $(grep -c '^ok' /tmp/$t.txt)"; done
           node s4.mjs; node s2.mjs; ls -la /tmp/shots | tail -40
       - uses: actions/upload-artifact@v4
         with: { name: shots, path: /tmp/shots }

@@ -1,4 +1,4 @@
-import {page,URL0,done} from './shot.mjs';import fs from 'node:fs';
+import {answerExam,page,URL0,done} from './shot.mjs';import fs from 'node:fs';
 const d=await import('../../src/data/index.js');
 let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':x)};
 const store=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('devstack_academy_v2')));
@@ -22,7 +22,7 @@ const go=async(p,h)=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTi
  await p.getByRole('button',{name:'Start the exam'}).click();
  const read=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('exam:react-final')));let a=await read();ok('20 questions, all different',new Set(a.questions.map(q=>q.id)).size===20);
  const lessons=new Set(a.questions.map(q=>q.id.split(':')[0]));ok('every lesson is asked',lessons.size===16,lessons.size);
- for(let i=0;i<20;i++){const q=d.questionById[a.questions[i].id];const wrong=i===3;const t=q.options[wrong?(q.answer+1)%q.options.length:q.answer];await p.locator('fieldset label').filter({has:p.locator('span',{hasText:new RegExp('^'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')})}).first().click();if(i===5)await p.getByRole('button',{name:'Flag',exact:true}).click();if(i<19&&i!==18)await p.getByRole('button',{name:'Next'}).click();if(i===18)break}
+ for(let i=0;i<20;i++){const q=d.questionById[a.questions[i].id];const wrong=i===3;await answerExam(p,q,wrong);if(i===5)await p.getByRole('button',{name:'Flag',exact:true}).click();if(i<19&&i!==18)await p.getByRole('button',{name:'Next'}).click();if(i===18)break}
  await p.reload();await p.waitForTimeout(100);a=await read();ok('exam survives reload',Object.keys(a.answers).length===19&&a.flags.length===1,JSON.stringify([Object.keys(a.answers).length,a.flags]));
  await p.screenshot({path:'/tmp/shots/s-exam.png'});
  await p.getByRole('button',{name:'Finish exam'}).click();ok('asks before finishing',await p.getByText('1 of 20 questions have no answer yet').count()===1);await p.screenshot({path:'/tmp/shots/s-dialog.png'});

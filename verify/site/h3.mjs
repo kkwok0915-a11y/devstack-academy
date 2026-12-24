@@ -14,13 +14,13 @@ ok('home shows the review', (await p.locator('main').innerText()).includes('1 qu
 await p.screenshot({ path: '/tmp/shots/r-home.png' });
 await go('review'); ok('the missed question is here', (await p.locator('main').innerText()).includes(l.questions[1].question.replace(/`/g, '')), await p.locator('main').innerText());
 await p.screenshot({ path: '/tmp/shots/r-question.png' });
-await p.getByRole('button', { name: l.questions[1].options[0], exact: true }).click(); ok('link to the lesson', await p.getByRole('link', { name: 'Read the lesson again' }).getAttribute('href') === '#lesson-rx-1');
+await p.locator('label.option').filter({ hasText: l.questions[1].options[0] }).first().click(); await p.getByRole('button', { name: 'Check', exact: true }).click(); ok('link to the lesson', await p.getByRole('link', { name: 'Read the lesson again' }).getAttribute('href') === '#lesson-rx-1');
 await p.getByRole('button', { name: 'Next' }).click(); const t = await p.locator('main').innerText(); ok('summary', t.includes('You knew 1 of 1') && t.includes('The next review is on Sunday'), t);
 await p.screenshot({ path: '/tmp/shots/r-done.png' });
 await p.clock.setSystemTime(new Date('2026-12-28T09:00:00')); await go(''); await p.reload(); await go('review'); ok('two are due after three days', (await p.locator('main').innerText()).includes('1 of 2'), await p.locator('main').innerText());
 // many
 const many = Object.fromEntries(d.QUESTIONS.slice(0, 40).map((q) => [q.id, { step: 0, due: '2026-12-20' }])); await p.evaluate((r) => localStorage.setItem('devstack_academy_v2', JSON.stringify({ version: 2, review: r })), many); await p.goto(URL0 + '?x#review'); await p.waitForTimeout(100);
-for (let i = 0; i < 15; i++) { await p.locator('.option-open').first().click(); await p.getByRole('button', { name: 'Next' }).click(); }
+for (let i = 0; i < 15; i++) { await p.locator('.option-open').first().click(); await p.getByRole('button', { name: 'Check', exact: true }).click(); await p.getByRole('button', { name: 'Next' }).click(); }
 const m = await p.locator('main').innerText(); ok('stops after 15 and offers more', /You knew \d+ of 15/.test(m) && m.includes('Go on with 15 more'), m); await p.getByRole('button', { name: /Go on with/ }).click(); ok('goes on', (await p.locator('main').innerText()).includes('1 of 15'));
 ok('no errors', !p.errors.length, p.errors);
 const s = await page({ w: 1024, h: 700 }); await s.goto(URL0); ok('header fits at 1024', await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('header').offsetHeight < 80));

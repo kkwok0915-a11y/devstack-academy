@@ -1,4 +1,4 @@
-import { page, URL0, done } from './shot.mjs';
+import { answerExam, page, URL0, done } from './shot.mjs';
 const d = await import('../../src/data/index.js');
 let bad = 0;
 const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
@@ -104,7 +104,7 @@ for (const w of [1280, 1024, 1920]) {
     await go(p, `exam-${id}`); await p.getByRole('button', { name: 'Start the exam' }).click();
     const a = await p.evaluate((id) => JSON.parse(sessionStorage.getItem(`exam:${id}`)), id);
     ok(`${id}: ${n} questions`, a.questions.length === n);
-    for (let i = 0; i < n; i++) { const q = d.questionById[a.questions[i].id]; await p.locator('fieldset label').filter({ has: p.locator('span', { hasText: new RegExp('^' + q.options[q.answer].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }) }).first().click(); if (i < n - 1) await p.getByRole('button', { name: 'Next' }).click(); }
+    for (let i = 0; i < n; i++) { const q = d.questionById[a.questions[i].id]; await answerExam(p, q); if (i < n - 1) await p.getByRole('button', { name: 'Next' }).click(); }
     await p.getByRole('button', { name: 'Finish exam' }).click(); await p.waitForTimeout(80); ok(`${id}: 100%`, (await p.getByText('100%', { exact: true }).count()) === 1);
     await p.getByRole('link', { name: 'Get your certificate' }).click(); await p.waitForTimeout(60); await p.getByLabel('Name on the certificate').fill('Mia Chen');
     const c = await p.locator('article').innerText(); ok(`${id}: certificate`, c.includes('Mia Chen') && words.every((x) => c.includes(x)), c); await p.screenshot({ path: `/tmp/shots/cert-${id}.png`, fullPage: true });

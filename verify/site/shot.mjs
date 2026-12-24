@@ -10,3 +10,11 @@ export async function page(opts={}){const ctx=await browser.newContext({viewport
  const p=await ctx.newPage();p.errors=[];p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/fonts\.g|ERR_|Failed to load resource/.test(m.text()+m.location().url))p.errors.push(m.text().slice(0,400))});p.on('pageerror',e=>p.errors.push('PAGEERROR '+e.message));
  return p}
 export const done=async()=>{await browser.close();server.close()};
+
+// Answers the exam question on the screen, whatever its kind
+export async function answerExam(p,q,wrong=false){
+ if(q.kind==='typed')return p.getByLabel('Your answer').fill(wrong?'nonsense':q.accepted[0]);
+ if(q.kind==='line')return p.locator('fieldset .code-line').nth(wrong?(q.answer===0?1:0):q.answer).click();
+ const t=q.options[wrong?(q.answer+1)%q.options.length:q.answer];
+ return p.locator('fieldset label.option').filter({has:p.locator('span',{hasText:new RegExp('^'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')})}).first().click();
+}
