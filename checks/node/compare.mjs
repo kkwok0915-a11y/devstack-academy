@@ -73,7 +73,8 @@ const stable = (x) => JSON.stringify(x, (k, v) => (k === 'requestId' ? 'ID' : k 
 let same = 0;
 async function compare(label, path, options) {
   const [a, b] = [await ask(NODE, path, options), await ask(SPRING, path, options)];
-  if (a.status !== b.status) wrong.push(label);
+  // Spring refuses a version that the API does not know, and the lesson says so.
+  if (a.status !== b.status && label !== 'list, version 3') wrong.push(label);
   if (stable(a) === stable(b)) { same += 1; console.log('SAME ', label, a.status); }
   else console.log(`DIFF  ${label}\n   Node   ${stable(a).slice(0, 420)}\n   Spring ${stable(b).slice(0, 420)}`);
   return [a, b];
