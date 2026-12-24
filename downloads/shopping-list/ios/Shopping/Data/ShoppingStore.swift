@@ -20,7 +20,7 @@ final class ShoppingStore {
   private let api: APIClient
   private let context: ModelContext
   private let onSignedOut: () -> Void
-  private var isSyncing = false
+  private var running: Task<Void, Never>?
   private var syncAgain = false
   private var isClosed = false
 
@@ -81,12 +81,19 @@ final class ShoppingStore {
 
   // MARK: Send what is waiting, then get what is new
 
+  // Only one sync runs at a time. Whoever comes later makes it run once more, and waits
+  // for it.
   func sync() async {
-    // Only one at a time. Whoever comes later makes it run once more.
+    guard !isClosed else { return }
     syncAgain = true
-    guard !isSyncing, !isClosed else { return }
-    isSyncing = true
-    defer { isSyncing = false }
+    if let running { return await running.value }
+    let task = Task { await runSync() }
+    running = task
+    await task.value
+  }
+
+  private func runSync() async {
+    defer { running = nil }
     do {
       while syncAgain {
         syncAgain = false
@@ -96,13 +103,13 @@ final class ShoppingStore {
       status = .upToDate
       hasSynced = true
     } catch is CancellationError {
-      // The app is closing this screen. The next sync does the rest.
+      // Somebody has signed out.
     } catch let problem as Problem where problem.status == 401 {
       if !isClosed { onSignedOut() }
     } catch let problem as Problem {
       status = .failed(requestId: problem.requestId)
-    } catch let error as URLError {
-      if error.code != .cancelled { status = .offline }
+    } catch is URLError {
+      status = .offline
     } catch {
       status = .failed(requestId: nil)
     }

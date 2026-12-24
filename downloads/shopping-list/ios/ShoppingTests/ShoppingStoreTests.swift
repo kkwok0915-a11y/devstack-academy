@@ -92,9 +92,9 @@ final class ShoppingStoreTests {
     let store = makeStore()
     await store.sync()
     store.delete(try item("Milk"))
+    #expect(try names() == ["Bread"])
     FakeServer.state.withLock { $0.items[bread.id] = nil; $0.deleted.append(bread.id) }
     await store.sync()
-    while store.waiting > 0 { await store.sync() }
     #expect(try names() == [])
     #expect(FakeServer.state.withLock { $0.items[milk.id] } == nil)
   }
@@ -128,7 +128,6 @@ final class ShoppingStoreTests {
     }
     await store.sync()
     #expect(try item("Milk").done)
-    while store.waiting > 0 { await store.sync() }
     #expect(try item("Milk").done)
     #expect(FakeServer.state.withLock { $0.items[milk.id]?.done } == true)
   }
@@ -159,6 +158,7 @@ final class ShoppingStoreTests {
     _ = put("Milk")
     let store = makeStore()
     FakeServer.state.withLock { state in
+      // Mia signs out while the answer is on its way.
       state.duringChanges = { DispatchQueue.main.sync { MainActor.assumeIsolated { store.close() } } }
     }
     await store.sync()
