@@ -338,7 +338,8 @@ export default function Exam({ exam }) {
     if (!attempt || attempt.finishedAt) return;
     const done = { ...attempt, finishedAt: Math.min(Date.now(), attempt.endsAt) };
     setAttempt(done);
-    finishExam(exam.id, gradeAttempt(done).percent);
+    const { percent, missedIds } = gradeAttempt(done);
+    finishExam(exam.id, percent, missedIds);
     window.scrollTo(0, 0);
   }, [attempt, setAttempt, exam.id, finishExam]);
 

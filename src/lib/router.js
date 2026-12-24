@@ -9,7 +9,7 @@ const WITH_ID = /^(track|project|exam|certificate|cards|cheats)-(.+)$/;
 
 export function parseRoute(hash) {
   if (hash === '') return { page: 'home' };
-  if (['exams', 'cards', 'cheats', 'progress'].includes(hash)) return { page: hash };
+  if (['exams', 'cards', 'cheats', 'progress', 'review'].includes(hash)) return { page: hash };
 
   const [, lessonId, step = 'read'] = LESSON.exec(hash) ?? [];
   if (Object.hasOwn(lessonById, lessonId)) {

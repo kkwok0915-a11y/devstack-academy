@@ -15,6 +15,7 @@ import Lesson from './pages/Lesson.jsx';
 import Missing from './pages/Missing.jsx';
 import Progress from './pages/Progress.jsx';
 import Project from './pages/Project.jsx';
+import Review from './pages/Review.jsx';
 import Track from './pages/Track.jsx';
 
 const PAGES = {
@@ -28,6 +29,7 @@ const PAGES = {
   cheats: CheatSheets,
   project: Project,
   progress: Progress,
+  review: Review,
   missing: Missing,
 };
 
@@ -36,7 +38,7 @@ function titleOf({ page, lesson, exam, track }) {
     lesson?.title ??
     exam?.title ??
     (page === 'cheats' ? 'Cheat sheets' : page === 'cards' ? 'Flashcards' : track?.name) ??
-    { exams: 'Exams', progress: 'My progress', missing: 'Page not found' }[page];
+    { exams: 'Exams', progress: 'My progress', review: 'Daily review', missing: 'Page not found' }[page];
   return name ? `${name} | DevStack Academy` : 'DevStack Academy';
 }
 
@@ -75,7 +77,7 @@ export default function App() {
         <p className="mx-auto max-w-6xl px-4 py-8 text-mute sm:px-6">
           Your progress is saved in this browser.{' '}
           <a href="#progress" className="link">
-            See it or back it up
+            See it, back it up, or put the site on your phone
           </a>
         </p>
       </footer>

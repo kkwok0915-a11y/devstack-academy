@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { levelOf, xpOf } from '../lib/progress.js';
+import { dueIds } from '../lib/review.js';
 import { useProgress } from '../lib/store.js';
 import SearchDialog from './SearchDialog.jsx';
 
 const LINKS = [
   { href: '#', label: 'Learn', pages: ['home', 'track', 'lesson', 'project'] },
   { href: '#exams', label: 'Exams', pages: ['exams', 'exam', 'certificate'] },
+  { href: '#review', label: 'Review', pages: ['review'] },
   { href: '#cards', label: 'Flashcards', pages: ['cards'] },
   { href: '#cheats', label: 'Cheat sheets', pages: ['cheats'] },
 ];
@@ -42,6 +44,7 @@ export default function Header({ page, isDark }) {
   const [searching, setSearching] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const xp = xpOf(progress);
+  const due = dueIds(progress.review).length;
 
   const ThemeIcon = isDark ? Sun : Moon;
   const themeLabel = isDark ? 'Use light mode' : 'Use dark mode';
@@ -69,6 +72,12 @@ export default function Header({ page, isDark }) {
       className="inline-flex min-h-11 items-center border-b-4 border-transparent px-1 font-semibold hover:border-rule aria-[current=page]:border-ink"
     >
       {label}
+      {href === '#review' && due > 0 && (
+        <span className="ml-1.5 rounded-full bg-ink px-2 text-sm leading-6 text-ground">
+          {due}
+          <span className="sr-only"> waiting today</span>
+        </span>
+      )}
     </a>
   ));
 

@@ -11,7 +11,9 @@ Every lesson has four steps:
 3. **Practise**: fill in missing code, use Git in a practice terminal, write a function that is tested for you, or decide what to do in a real situation.
 4. **Quiz**: three questions, with the reason behind each answer.
 
-Each level ends with a timed checkpoint exam. Each track has a project and a final exam with a certificate, and each path has a certification exam. Progress is saved in the browser, and you can back it up to a file.
+Each level ends with a timed checkpoint exam. Each track has a project and a final exam with a certificate, and each path has a certification exam. Progress is saved in the browser, and you can back it up to a file. A daily review brings back the questions you missed and the flashcards you know, each time after a longer pause.
+
+After the first visit, the site also works offline, and you can put it on the home screen of a phone. `tools/offline-plugin.js` writes the list of files for this into the finished site.
 
 ## The learning paths
 
