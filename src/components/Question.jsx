@@ -25,7 +25,7 @@ function RevealedOption({ text, isAnswer, isChosen }) {
 function QuestionCode({ question }) {
   if (!question.code || question.kind === 'line') return null;
   return (
-    <div className="mb-4">
+    <div className="mb-4 overflow-hidden rounded-lg">
       <CodeBlock code={question.code} language={question.lang} />
     </div>
   );
@@ -53,16 +53,16 @@ function Result({ question, order, chosen }) {
     );
   }
   return (
-      <ul className="space-y-2">
-        {order.map((option) => (
-          <RevealedOption
-            key={option}
-            text={question.options[option]}
-            isAnswer={option === question.answer}
-            isChosen={option === chosen}
-          />
-        ))}
-      </ul>
+    <ul className="space-y-2">
+      {order.map((option) => (
+        <RevealedOption
+          key={option}
+          text={question.options[option]}
+          isAnswer={option === question.answer}
+          isChosen={option === chosen}
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -85,7 +85,12 @@ export function AnsweredOptions({ question, order, chosen }) {
 // An answer that you can still change
 export function OpenOptions({ question, order, chosen, onChoose, name }) {
   if (question.kind === 'line') {
-    return <LinePicker question={question} chosen={chosen} onChoose={onChoose} name={name} />;
+    return (
+      <>
+        <p className="mb-2 text-mute">Select one line of the code.</p>
+        <LinePicker question={question} chosen={chosen} onChoose={onChoose} name={name} />
+      </>
+    );
   }
   if (question.kind === 'typed') {
     return (
@@ -109,26 +114,26 @@ export function OpenOptions({ question, order, chosen, onChoose, name }) {
   }
   return (
     <>
-    <QuestionCode question={question} />
-    <div className="space-y-2">
-      {order.map((option) => (
-        <label
-          key={option}
-          className={`option option-open cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus)] ${
-            option === chosen ? 'option-chosen' : ''
-          }`}
-        >
-          <input
-            type="radio"
-            name={name}
-            checked={option === chosen}
-            onChange={() => onChoose(option)}
-            className="mt-1 size-4 shrink-0 accent-[var(--line)] outline-none"
-          />
-          <span>{question.options[option]}</span>
-        </label>
-      ))}
-    </div>
+      <QuestionCode question={question} />
+      <div className="space-y-2">
+        {order.map((option) => (
+          <label
+            key={option}
+            className={`option option-open cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus)] ${
+              option === chosen ? 'option-chosen' : ''
+            }`}
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={option === chosen}
+              onChange={() => onChoose(option)}
+              className="mt-1 size-4 shrink-0 accent-[var(--line)] outline-none"
+            />
+            <span>{question.options[option]}</span>
+          </label>
+        ))}
+      </div>
     </>
   );
 }

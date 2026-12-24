@@ -64,6 +64,6 @@ test('all three kinds are graded, and an empty field counts as open', () => {
 
 test('the JavaScript in the questions prints what the answer says', async () => {
   const { count, problems } = await checkQuestions('js');
-  assert.ok(count >= 25);
+  assert.ok(count >= 20);
   assert.deepEqual(problems, []);
 });

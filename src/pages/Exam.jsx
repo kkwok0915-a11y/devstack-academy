@@ -169,7 +169,7 @@ function Running({ exam, attempt, setAttempt, onFinish }) {
         </ol>
       </nav>
 
-      <fieldset className="mt-8" key={id}>
+      <fieldset className="mt-8 min-w-0" key={id}>
         <legend className="mb-4 text-xl leading-snug font-bold">
           <span className="text-mute">{index + 1}. </span>
           <Text>{question.question}</Text>

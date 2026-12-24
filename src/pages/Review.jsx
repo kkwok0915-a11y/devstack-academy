@@ -34,7 +34,7 @@ function QuestionReview({ question, onAnswer, onNext }) {
       </p>
       {chosen === null ? (
         <>
-          <fieldset>
+          <fieldset className="min-w-0">
             <legend className="mb-4 text-xl leading-snug font-bold">
               <Text>{question.question}</Text>
             </legend>

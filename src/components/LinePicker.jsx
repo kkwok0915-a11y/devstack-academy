@@ -13,7 +13,7 @@ export default function LinePicker({ question, chosen, onChoose, name }) {
   const isOver = !onChoose;
 
   return (
-    <div className="code code-pick">
+    <div className="code rounded-lg">
       <div className="code-lines">
         {lines.map((tokens, i) => {
           const isEmpty = tokens.every((token) => !token.text.trim());

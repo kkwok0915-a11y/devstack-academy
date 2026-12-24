@@ -258,16 +258,12 @@
   .code-short .code-line::before {
     display: none;
   }
-  /* Documents: long lines wrap, and there are no line numbers */
   /* Code in which every line is a choice */
-  .code-pick .code-line {
-    margin-inline: -0.5rem;
-    padding-inline: 0.5rem;
-    border-radius: 0.25rem;
-    outline-offset: -2px;
-  }
   .pick-open {
+    position: relative;
     cursor: pointer;
+    padding-block: 0.125rem;
+    outline-offset: -2px;
   }
   .pick-open:hover {
     background: rgb(255 255 255 / 0.12);
@@ -304,6 +300,7 @@
     resize: vertical;
   }
 
+  /* Documents: long lines wrap, and there are no line numbers */
   .code-text .code-lines {
     width: auto;
     white-space: pre-wrap;
