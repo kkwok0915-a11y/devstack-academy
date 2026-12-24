@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Check, Eye, Lightbulb, Play, RotateCcw, X } from 'lucide-react';
+import { usePracticeFrame } from '../lib/practiceFrame.js';
 import { runJavaScript } from '../lib/runner.js';
 import { useSessionState } from '../lib/storage.js';
 import { Output } from './CodeStudy.jsx';
 import Editor from './Editor.jsx';
 import { Hint, Message } from './Message.jsx';
-import { Preview, usePracticeFrame } from './Preview.jsx';
+import Preview from './Preview.jsx';
 
 function TestResult({ name, isCode, result, expected }) {
   const Icon = result.passed ? Check : X;

@@ -12,11 +12,11 @@ for(const l of d.LESSONS.filter(l=>l.exercise)){await p.evaluate(h=>{location.ha
  if(l.exercise.type==='fill'){fills++;const ans=[...l.exercise.code.matchAll(/⟦([^⟧]*)⟧/g)].map(m=>m[1].split('¦')[0]);const inp=p.locator('input.blank');const n=await inp.count();if(n!==ans.length){fail('gaps',l.id,n,ans.length);continue}
   for(let i=0;i<n;i++)await inp.nth(i).fill(ans[i]);await p.getByRole('button',{name:'Check my code'}).click();if(!await p.getByText('All correct.').count())fail('fill',l.id)
   // text of the whole block equals the code (nothing lost by highlighting)
-  const txt=await p.evaluate(()=>[...document.querySelectorAll('.code-line')].map(x=>[...x.querySelectorAll('span')].map(s=>[...s.childNodes].map(c=>c.tagName==='INPUT'?c.value:c.textContent).join('')).join('')).join('\n'));
+  const txt=await p.evaluate(()=>[...(document.querySelector('form .code')??document).querySelectorAll('.code-line')].map(x=>[...x.querySelectorAll('span')].map(s=>[...s.childNodes].map(c=>c.tagName==='INPUT'?c.value:c.textContent).join('')).join('')).join('\n'));
   const want=l.exercise.code.replace(/⟦([^⟧]*)⟧/g,(_,a)=>a.split('¦')[0]);if(txt!==want)fail('render',l.id)}
  if(l.exercise.type==='terminal'){terms++;for(const s of l.exercise.steps){await p.getByPlaceholder('Type a command').fill(s.answer);await p.keyboard.press('Enter');await p.waitForTimeout(5)}if(!await p.getByText('You did every step.').count())fail('terminal',l.id)}
- if(l.exercise.type==='js'){jss++;const b=p.getByRole('button',{name:'Run the tests'});await b.click();await p.waitForTimeout(250);if(await p.getByText('Every test passed').count())fail('js starter passes',l.id);
-  await p.locator('textarea').fill(l.exercise.solution);await p.getByRole('button',{name:'Run the tests'}).click();await p.waitForTimeout(300);if(!await p.getByText('Every test passed').count())fail('js solution',l.id,await p.locator('article').innerText().then(t=>t.slice(-600)))}
+ if(l.exercise.type==='js'){jss++;const b=p.getByRole('button',{name:'Run the tests'}).first();await b.click();await p.waitForTimeout(250);if(await p.getByText('Every test passed').count())fail('js starter passes',l.id);
+  await p.locator('textarea').first().fill(l.exercise.solution);await p.getByRole('button',{name:'Run the tests'}).first().click();await p.waitForTimeout(300);if(!await p.getByText('Every test passed').count())fail('js solution',l.id,await p.locator('article').innerText().then(t=>t.slice(-600)))}
  if(l.exercise.type==='decide'){decs++;const S=l.exercise.steps;const art=p.locator('article');
   for(const round of [0,1]){for(const[i,s]of S.entries()){
     if(!(await art.innerText()).includes(`Situation ${i+1} of ${S.length}`))fail('decide heading',l.id,i);
@@ -35,7 +35,7 @@ for(const l of d.LESSONS){await p.evaluate(h=>{location.hash=h},`lesson-${l.id}-
  else if(await p.getByRole('tab').count())fail('tabs in a lesson with one file',l.id);
  for(const[i,f]of list.entries()){files++;
   if(i>0){if(i===1){await p.getByRole('button',{name:'Go on with '+f.name,exact:true}).click()}else await p.getByRole('tab',{name:f.name,exact:true}).click();await p.waitForTimeout(10)}
-  const t=await p.evaluate(()=>[...document.querySelectorAll('.code-line')].map(x=>x.textContent).join('\n'));if(t!==f.code)fail('code render',l.id,f.name);
+  const t=await p.evaluate(()=>[...(document.querySelector('form .code')??document).querySelectorAll('.code-line')].map(x=>x.textContent).join('\n'));if(t!==f.code)fail('code render',l.id,f.name);
   const n=await p.evaluate(()=>[...document.querySelectorAll('dt')].map(x=>x.textContent));if(n.join('\n')!==f.notes.map(x=>x[0]).join('\n'))fail('notes',l.id,f.name);
   if(list.length>1&&(await p.getByRole('tabpanel').getAttribute('aria-labelledby'))!==`tab-${i}`)fail('panel name',l.id,i)}
  if(list.length>1&&await p.getByRole('button',{name:/^Go on with/}).count())fail('button after the last file',l.id);

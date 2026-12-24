@@ -94,6 +94,7 @@ function load(code, after) {
   };
   const script = compile(`${code}\n;__give(${after}\n);`);
   // Everything stands on the first line, so that line numbers stay right.
+  // oxlint-disable-next-line no-eval -- running this code is the purpose of the frame
   const run = (0, eval)(`(function (React, require, module, exports, __give) {${script}\n})\n//# sourceURL=your-code.jsx`);
   run(react, require, module, module.exports, give);
   return given;
