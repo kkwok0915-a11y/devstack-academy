@@ -33,7 +33,7 @@ const go=async(p,h)=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTi
  await p.getByRole('link',{name:'Get your certificate'}).click();await p.waitForTimeout(50);await p.getByLabel('Name on the certificate').fill('Mia Chen');ok('certificate',await p.getByText('Mia Chen').count()===1&&await p.getByText(/on 22 December 2026/).count()===1);await p.screenshot({path:'/tmp/shots/s-cert.png',fullPage:true});
  await p.emulateMedia({media:'print'});await p.screenshot({path:'/tmp/shots/s-print.png',fullPage:true});await p.emulateMedia({media:'screen'});
  // timer runs out
- await go(p,'exam-swift-pro');await p.getByRole('button',{name:'Start the exam'}).click();await p.clock.runFor(5*60*1000+30*1000);ok('last minute shown red',await p.locator('[role=timer].text-bad').count()===1);await p.clock.runFor(40*1000);await p.waitForTimeout(50);ok('time up → result',await p.getByText('0%',{exact:true}).count()===1);s=await store(p);ok('counted once',s.exams['swift-pro'].attempts===1,JSON.stringify(s.exams['swift-pro']));
+ await go(p,'exam-swift-pro');await p.getByRole('button',{name:'Start the exam'}).click();await p.clock.runFor(14*60*1000+30*1000);ok('last minute shown red',await p.locator('[role=timer].text-bad').count()===1);await p.clock.runFor(40*1000);await p.waitForTimeout(50);ok('time up → result',await p.getByText('0%',{exact:true}).count()===1);s=await store(p);ok('counted once',s.exams['swift-pro'].attempts===1,JSON.stringify(s.exams['swift-pro']));
  await p.getByRole('button',{name:'Take a new version'}).click();ok('restart',await p.getByRole('button',{name:'Finish exam'}).count()===1);
  ok('no errors',p.errors.length===0,p.errors);await p.context().close();}
 { // old progress
