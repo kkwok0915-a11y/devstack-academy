@@ -127,6 +127,12 @@ Two more fields are useful when several programs work together. `src/data/lesson
 - `files` replaces `code` and `notes`, and shows several files next to each other: `[{ name: 'Node.js', lang: 'js', code: '…', notes: [['…', '…']] }]`.
 - `flow` draws who sends what to whom: `{ title: '…', steps: [['app', 'server', 'GET /items', 'What happens here']] }`. The names come from `src/data/parties.js`.
 
+### Workbooks to download
+
+Swift, SwiftUI and Spring Boot need a real computer, so their exercises are small projects in `downloads/`, with starter code, tests and solutions. `src/data/workbooks.js` says which file belongs to which lesson. `tools/downloads-plugin.js` packs every folder in `downloads/` into a zip file when the site is built.
+
+`tools/checks/workbook.sh swift` (or `swiftui`, or `spring`) checks a workbook: every exercise has to fail with the starter code, and pass with the solution.
+
 ## Change a track or a path
 
 `src/data/tracks.js` holds both. `PATHS` lists the tracks of each path, and in `then` those that follow after its certification. A track can list lessons of another track in `prepare`. They come first for everybody who has not learned that part yet.
