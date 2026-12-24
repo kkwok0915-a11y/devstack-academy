@@ -1,0 +1,8 @@
+node_modules/
+target/
+build/
+DerivedData/
+xcuserdata/
+.DS_Store
+.idea/
+.vscode/

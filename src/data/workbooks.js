@@ -1,3 +1,14 @@
+// The complete app of the track "Mobile + backend"
+export const EXAMPLE_APPS = {
+  mobile: {
+    name: 'The finished app',
+    zip: 'shopping-list.zip',
+    about:
+      'The shopping list from this track, complete: the iPhone app, both servers, the database and the tests. Read it, run it, and change it.',
+    needs: 'Docker for the servers, and a Mac with Xcode 16 or newer for the app',
+  },
+};
+
 // Small projects that people download, one exercise for each lesson. They are in /downloads,
 // and tools/downloads-plugin.js packs them. `files` says which file belongs to which lesson.
 export const WORKBOOKS = {
