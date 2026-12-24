@@ -1,6 +1,6 @@
 // Writes the Swift code of the mobile lessons into one folder per lesson, with stand-ins for what a lesson only mentions.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { code, exercise, swap } from '../lessons.mjs';
+import { code, exercise } from '../lessons.mjs';
 
 const here = new URL('./work/', import.meta.url);
 function put(path, text) {
