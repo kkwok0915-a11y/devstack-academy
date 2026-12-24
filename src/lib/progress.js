@@ -7,8 +7,10 @@ import {
   examById,
   lessonById,
   lessonsOf,
+  questionById,
   trackById,
 } from '../data/index.js';
+import { cleanReview, learned, missed, reviewed, today, without } from './review.js';
 import { readJson, writeJson } from './storage.js';
 
 const KEY = 'devstack_academy_v2';
@@ -22,6 +24,7 @@ export const EMPTY = {
   builds: [], // ids of lessons whose second exercise is solved
   exams: {}, // exam id -> { best, attempts, passedOn }
   cards: [], // ids of flashcards you know
+  review: {}, // id of a question or a card -> when it comes back, see review.js
   steps: {}, // track id -> finished project steps
   path: null, // 'web', 'ios', 'backend' or null
   last: null, // the lesson you opened most recently
@@ -74,9 +77,11 @@ function knownEntries(value, isKnown, tidy) {
 
 const isLesson = (id) => Object.hasOwn(lessonById, id);
 const isCard = (id) => FLASHCARDS.some((card) => card.id === id);
+const canReview = (id) => Object.hasOwn(questionById, id) || isCard(id);
 
 // Keeps only what this version understands. A damaged backup can never break the site.
 function clean(data) {
+  const cards = knownIds(data.cards, isCard);
   return {
     version: 2,
     lessons: knownIds(data.lessons, isLesson),
@@ -94,7 +99,8 @@ function clean(data) {
         passedOn: typeof exam?.passedOn === 'string' ? exam.passedOn : null,
       })
     ),
-    cards: knownIds(data.cards, isCard),
+    cards,
+    review: cleanReview(data.review, canReview, cards),
     steps: knownEntries(
       data.steps,
       (id) => Object.hasOwn(PROJECTS, id),
@@ -257,17 +263,20 @@ export function createActions(setProgress) {
     solvePractice: (id) => change((p) => ({ practice: add(p.practice, id) })),
     solveBuild: (id) => change((p) => ({ builds: add(p.builds, id) })),
 
-    finishQuiz: (id, correct) =>
+    // missedIds: the questions with a wrong answer. They come back in the daily review.
+    finishQuiz: (id, correct, missedIds = []) =>
       change((p) => ({
+        review: missed(p.review, missedIds, today()),
         quiz: { ...p.quiz, [id]: Math.max(p.quiz[id] ?? 0, correct) },
         lessons: correct >= passMark(lessonById[id]) ? add(p.lessons, id) : p.lessons,
       })),
 
-    finishExam: (id, percent) =>
+    finishExam: (id, percent, missedIds = []) =>
       change((p) => {
         const before = p.exams[id] ?? { best: 0, attempts: 0, passedOn: null };
         const passed = percent >= examById[id].pass;
         return {
+          review: missed(p.review, missedIds, today()),
           exams: {
             ...p.exams,
             [id]: {
@@ -279,9 +288,15 @@ export function createActions(setProgress) {
         };
       }),
 
-    markCard: (id, known) =>
-      change((p) => ({ cards: known ? add(p.cards, id) : p.cards.filter((x) => x !== id) })),
-    forgetCards: (ids) => change((p) => ({ cards: p.cards.filter((id) => !ids.includes(id)) })),
+    learnCard: (id) =>
+      change((p) => ({ cards: add(p.cards, id), review: learned(p.review, id, today()) })),
+    forgetCards: (ids) =>
+      change((p) => ({
+        cards: p.cards.filter((id) => !ids.includes(id)),
+        review: without(p.review, ids),
+      })),
+    finishReview: (id, knewIt) =>
+      change((p) => ({ review: reviewed(p.review, id, knewIt, today()) })),
 
     toggleStep: (trackId, step) =>
       change((p) => ({ steps: { ...p.steps, [trackId]: toggle(p.steps[trackId] ?? [], step) } })),

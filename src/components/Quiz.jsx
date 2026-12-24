@@ -18,10 +18,12 @@ export default function Quiz({ lesson, onFinish, next }) {
   const right = countRight(chosen);
   const passed = right >= passMark(lesson);
 
+  const missed = (picks) => questions.flatMap((q, i) => (picks[i] === q.answer ? [] : [`${lesson.id}:${i}`]));
+
   function choose(index, option) {
     const picks = chosen.map((pick, i) => (i === index ? option : pick));
     setChosen(picks);
-    if (picks.every((pick) => pick !== null)) onFinish(countRight(picks));
+    if (picks.every((pick) => pick !== null)) onFinish(countRight(picks), missed(picks));
   }
 
   function restart() {
@@ -73,7 +75,7 @@ export default function Quiz({ lesson, onFinish, next }) {
             {passed
               ? right === questions.length
                 ? 'A perfect score.'
-                : 'Read the explanation of the one you missed before you move on.'
+                : 'Read the explanation of the one you missed. It comes back tomorrow in your daily review.'
               : `You need ${passMark(lesson)} to finish this lesson. Read the explanations, then try again.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">

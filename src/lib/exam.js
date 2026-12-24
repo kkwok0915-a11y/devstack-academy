@@ -50,6 +50,7 @@ export function gradeAttempt(attempt) {
     total: items.length,
     percent: Math.round((correct / items.length) * 100),
     weakLessons,
+    missedIds: items.filter((x) => x.chosen !== null && !x.correct).map((x) => x.question.id),
     minutesUsed: Math.max(1, Math.round((attempt.finishedAt - attempt.startedAt) / 60_000)),
   };
 }
