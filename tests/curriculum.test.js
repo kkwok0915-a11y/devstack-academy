@@ -1,5 +1,6 @@
 // Checks the course content. Run it with: npm test
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import {
   CHEAT_SHEETS,
@@ -17,6 +18,7 @@ import {
   lessonsOf,
 } from '../src/data/index.js';
 import { BUILDS } from '../src/data/builds.js';
+import { WORKBOOKS } from '../src/data/workbooks.js';
 import { PARTIES } from '../src/data/parties.js';
 import { BLANK, acceptedAnswers, cleanCommand, isRightAnswer } from '../src/lib/answers.js';
 import { LANGUAGES, highlight } from '../src/lib/highlight.js';
@@ -157,6 +159,20 @@ test('every path names real tracks, and prepares people with real lessons', () =
   for (const track of TRACKS) {
     for (const id of track.prepare ?? []) {
       assert.ok(lessonById[id] && lessonById[id].trackId !== track.id, `${track.id}: ${id}`);
+    }
+  }
+});
+
+test('every exercise in a workbook exists, with its tests and a solution', () => {
+  for (const [trackId, { zip, folder, files }] of Object.entries(WORKBOOKS)) {
+    const project = new URL(`../downloads/${zip.replace('.zip', '')}/`, import.meta.url);
+    const there = readdirSync(project, { recursive: true }).map((path) => path.replaceAll('\\', '/'));
+    for (const [id, file] of Object.entries(files)) {
+      assert.equal(lessonById[id]?.trackId, trackId, id);
+      assert.ok(there.includes(`${folder}/${file}`), `${zip}: ${file}`);
+      assert.ok(there.some((path) => new RegExp(`^solutions/${file}`, 'i').test(path)), `no solution: ${file}`);
+      const number = file.replace(/_.*/, '');
+      assert.ok(there.some((path) => /test/i.test(path) && path.includes(number)), `no test: ${file}`);
     }
   }
 });

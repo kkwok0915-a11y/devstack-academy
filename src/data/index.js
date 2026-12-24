@@ -21,6 +21,7 @@ import { BUILDS } from './builds.js';
 import { FLASHCARDS } from './cards.js';
 import { CHEAT_SHEETS } from './cheatsheets.js';
 import { PROJECTS } from './projects.js';
+import { WORKBOOKS } from './workbooks.js';
 
 export { CHEAT_SHEETS, FLASHCARDS, PATHS, PROJECTS, TIERS, TRACKS, levelName };
 
@@ -82,9 +83,12 @@ function buildTrack(trackId) {
   return list;
 }
 
-export const LESSONS = TRACKS.flatMap((track) => buildTrack(track.id)).map((lesson) =>
-  BUILDS[lesson.id] ? { ...lesson, build: BUILDS[lesson.id] } : lesson
-);
+// Many lessons have a second exercise without gaps: on the page, or in a workbook.
+export const LESSONS = TRACKS.flatMap((track) => buildTrack(track.id)).map((lesson) => ({
+  ...lesson,
+  build: BUILDS[lesson.id],
+  inWorkbook: Boolean(WORKBOOKS[lesson.trackId]?.files[lesson.id]),
+}));
 
 export const trackById = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
 export const lessonById = Object.fromEntries(LESSONS.map((l) => [l.id, l]));

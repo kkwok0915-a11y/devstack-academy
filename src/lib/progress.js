@@ -89,7 +89,7 @@ function clean(data) {
       wholeNumber(best, lessonById[id].questions.length)
     ),
     practice: knownIds(data.practice, (id) => isLesson(id) && Boolean(lessonById[id].exercise)),
-    builds: knownIds(data.builds, (id) => isLesson(id) && Boolean(lessonById[id].build)),
+    builds: knownIds(data.builds, (id) => isLesson(id) && (Boolean(lessonById[id].build) || lessonById[id].inWorkbook)),
     exams: knownEntries(
       data.exams,
       (id) => Object.hasOwn(examById, id),
@@ -261,6 +261,7 @@ export function createActions(setProgress) {
     openLesson: (id) => change(() => ({ last: id })),
     toggleLesson: (id) => change((p) => ({ lessons: toggle(p.lessons, id) })),
     solvePractice: (id) => change((p) => ({ practice: add(p.practice, id) })),
+    toggleBuild: (id) => change((p) => ({ builds: toggle(p.builds, id) })),
     solveBuild: (id) => change((p) => ({ builds: add(p.builds, id) })),
 
     // missedIds: the questions with a wrong answer. They come back in the daily review.

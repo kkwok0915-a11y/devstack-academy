@@ -27,7 +27,8 @@ echo "Every exercise has something to do"
 
 echo "== Solutions"
 cp -R "$solutions"/. "$code"
-sed -i.bak 's#// \#expect(price(adults: 5)#\#expect(price(adults: 5)#' Tests/*/Exercise03Tests.swift 2>/dev/null
+# One test of the Swift workbook waits behind two slashes
+[ "$1" = swift ] && perl -pi -e 's|// (#expect\(price\(adults: 5\))|$1|' Tests/WorkbookTests/Exercise03Tests.swift
 run > solved.txt; result=$?
 grep -E "warning:" solved.txt | sort -u | head
 if [ $result != 0 ]; then grep -E "error:|ERROR|✘|recorded an issue|failed" solved.txt | head -60; exit 1; fi
