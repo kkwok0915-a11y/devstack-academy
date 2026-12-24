@@ -39,10 +39,10 @@ struct SessionTests {
       try await Task.sleep(for: .milliseconds(100))
       return Tokens(userId: "mia", access: "new", refresh: "r2")
     }
-    async let refresh = session.newToken(insteadOf: "old")
+    let refresh = Task { try await session.newToken(insteadOf: "old") }
     try await Task.sleep(for: .milliseconds(30))
     _ = await session.end()
-    await #expect(throws: Problem.self) { try await refresh }
+    await #expect(throws: Problem.self) { try await refresh.value }
     await #expect(throws: Problem.self) { try await session.accessToken }
   }
 

@@ -1,9 +1,11 @@
 import { ArrowRight } from 'lucide-react';
 import { PROJECTS, examById, lessonById } from '../data/index.js';
+import { EXAMPLE_APPS } from '../data/workbooks.js';
 import { trackStats } from '../lib/progress.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
+import ExampleApp from '../components/ExampleApp.jsx';
 import { PageTitle } from '../components/Shell.jsx';
 import TrackLine from '../components/TrackLine.jsx';
 
@@ -93,6 +95,11 @@ export default function Track({ track }) {
               {stepsDone > 0 ? `${stepsDone} of ${project.steps.length} steps done` : 'See the steps'}
             </a>
           </SideCard>
+          {EXAMPLE_APPS[track.id] && (
+            <SideCard title={EXAMPLE_APPS[track.id].name}>
+              <ExampleApp trackId={track.id} />
+            </SideCard>
+          )}
           <SideCard title="Final exam">
             <p>
               {exam.size} questions from the whole track in {exam.minutes} minutes. Pass with {exam.pass}% to

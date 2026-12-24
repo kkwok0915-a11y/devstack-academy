@@ -1,6 +1,8 @@
 import { PROJECTS } from '../data/index.js';
+import { EXAMPLE_APPS } from '../data/workbooks.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
+import ExampleApp from '../components/ExampleApp.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 import { Page, PageTitle } from '../components/Shell.jsx';
 import Text from '../components/Text.jsx';
@@ -50,6 +52,14 @@ export default function Project({ track }) {
           <h2 className="text-xl">Want more?</h2>
           <p className="mt-2">{project.stretch}</p>
         </section>
+
+        {EXAMPLE_APPS[track.id] && (
+          <section className="mt-6 space-y-3 rounded-lg border-2 border-rule p-5 sm:p-6">
+            <h2 className="text-xl">Compare it with ours</h2>
+            <p>Build your own first. Where you get stuck, look at how this one does it.</p>
+            <ExampleApp trackId={track.id} />
+          </section>
+        )}
       </div>
     </Page>
   );
