@@ -129,7 +129,7 @@ test('every situation has a strongest choice, others to compare, and a result fo
 
 test('every exam has enough questions', () => {
   for (const exam of EXAMS) {
-    assert.ok(exam.size >= 5 && exam.pool.length >= exam.size, exam.id);
+    assert.ok(exam.size >= 5 && exam.pool.code.length >= 5 && exam.pool.concepts.length >= exam.size - exam.codeSize, exam.id);
   }
 });
 

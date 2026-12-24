@@ -18,6 +18,7 @@ maven() { timeout 900 mvn -B -ntp -q "$@"; }
 
 scripts() { local ok=0; for d in scripts/*/; do echo "== $d"; (cd "$d" && java Main.java) || ok=1; done; return $ok; }
 part "Java without Spring" scripts
+part "Exam questions in Java" node ../questions.mjs java
 part "Spring Boot lessons" maven -pl basics test
 part "Security lessons" maven -pl secure test
 part "Lesson about modules" maven -pl modules test

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { FLASHCARDS, lessonById, questionById, trackById } from '../data/index.js';
+import { hasAnswer, isRight } from '../lib/grading.js';
 import { dueIds, nextDay, today } from '../lib/review.js';
 import { lessonLink } from '../lib/router.js';
 import { shuffledOrder } from '../lib/shuffle.js';
@@ -8,21 +9,22 @@ import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
 import FlipCard from '../components/FlipCard.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
-import { AnsweredOptions } from '../components/Question.jsx';
+import { AnsweredOptions, OpenOptions } from '../components/Question.jsx';
 import { Page, PageTitle } from '../components/Shell.jsx';
 import Text from '../components/Text.jsx';
 
 const ROUND = 15; // enough for one sitting
 
 function QuestionReview({ question, onAnswer, onNext }) {
-  const [order] = useState(() => shuffledOrder(question.options));
+  const [order] = useState(() => shuffledOrder(question.options ?? []));
+  const [draft, setDraft] = useState(null);
   const [chosen, setChosen] = useState(null);
   const lesson = lessonById[question.lessonId];
   const track = trackById[question.trackId];
 
-  function choose(option) {
-    setChosen(option);
-    onAnswer(option === question.answer);
+  function check() {
+    setChosen(draft);
+    onAnswer(isRight(question, draft));
   }
 
   return (
@@ -30,21 +32,23 @@ function QuestionReview({ question, onAnswer, onNext }) {
       <p className="mb-3 flex items-center gap-3">
         <Bullet track={track} size="small" /> {track.name}
       </p>
-      <h2 className="mb-4 text-xl leading-snug">
-        <Text>{question.question}</Text>
-      </h2>
       {chosen === null ? (
-        <ul className="space-y-2">
-          {order.map((option) => (
-            <li key={option}>
-              <button type="button" onClick={() => choose(option)} className="option option-open">
-                {question.options[option]}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <fieldset className="min-w-0">
+            <legend className="mb-4 text-xl leading-snug font-bold">
+              <Text>{question.question}</Text>
+            </legend>
+            <OpenOptions question={question} order={order} chosen={draft} onChoose={setDraft} name="review" />
+          </fieldset>
+          <button type="button" onClick={check} disabled={!hasAnswer(draft)} className="btn btn-main mt-5">
+            Check
+          </button>
+        </>
       ) : (
         <div role="status">
+          <h2 className="mb-4 text-xl leading-snug">
+            <Text>{question.question}</Text>
+          </h2>
           <AnsweredOptions question={question} order={order} chosen={chosen} />
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <button type="button" onClick={onNext} className="btn btn-main">
