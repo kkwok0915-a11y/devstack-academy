@@ -133,7 +133,19 @@ Swift, SwiftUI and Spring Boot need a real computer, so their exercises are smal
 
 `downloads/shopping-list` is the complete app of the track "Mobile + backend". Its own README shows how to run and test it.
 
-`tools/checks/workbook.sh swift` (or `swiftui`, or `spring`) checks a workbook: every exercise has to fail with the starter code, and pass with the solution.
+`checks/workbook.sh swift` (or `swiftui`, or `spring`) checks a workbook: every exercise has to fail with the starter code, and pass with the solution.
+
+## Keep the lessons correct
+
+Swift, Node.js and Spring Boot change, and an example that works today can fail next year. On the first day of each month, GitHub runs `.github/workflows/monthly.yml`:
+
+- the examples of the Node.js, Spring Boot and "Mobile + backend" lessons, with the newest packages
+- the three workbooks, first with the starter code and then with the solutions
+- the shopping list app: both servers, and the iPhone app in the Simulator
+
+The scripts are in `checks/`. They read the code directly from `src/data/lessons/`, so they test what people see. If something fails, GitHub sends an email to the owner of the repository. You can also start the check yourself, under Actions, "Monthly check", "Run workflow".
+
+GitHub switches off monthly runs in a public repository after 60 days without a commit, and sends an email first. To switch them on again, open the workflow under Actions, and press "Enable workflow".
 
 ## Change a track or a path
 

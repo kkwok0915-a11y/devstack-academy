@@ -1,9 +1,9 @@
 #!/bin/bash
 # Checks a workbook that people download: with the starter code it has to compile and every
 # exercise has to fail, and with the solutions all tests have to pass.
-# Usage: tools/checks/workbook.sh swift|swiftui|spring
+# Usage: checks/workbook.sh swift|swiftui|spring
 set -uo pipefail
-cd "$(dirname "$0")/../../downloads/$1-workbook" || exit 1
+cd "$(dirname "$0")/../downloads/$1-workbook" || exit 1
 work=$(mktemp -d) && cp -R . "$work" && cd "$work" || exit 1
 
 case $1 in

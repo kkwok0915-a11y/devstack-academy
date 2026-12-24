@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.1</version>
+    <relativePath/>
+  </parent>
+  <groupId>check</groupId>
+  <artifactId>spring-examples</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <properties>
+    <java.version>25</java.version>
+  </properties>
+  <modules>
+    <module>basics</module>
+    <module>secure</module>
+    <module>modules</module>
+  </modules>
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>org.springframework.modulith</groupId><artifactId>spring-modulith-bom</artifactId><version>2.2.0</version><type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>software.amazon.awssdk</groupId><artifactId>bom</artifactId><version>2.40.0</version><type>pom</type><scope>import</scope></dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>
