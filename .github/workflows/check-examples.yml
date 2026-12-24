@@ -202,3 +202,14 @@ jobs:
           echo "== database restarts"; docker compose restart db >/dev/null 2>&1; sleep 6
           for url in http://localhost:3000 http://localhost:8080; do BASE_URL=$url node --test contract/ 2>&1 | grep -E "^ℹ (pass|fail)|^✖" | head; done
           echo "== stop"; time docker compose stop server-node server-spring 2>&1 | tail -3; docker compose ps -a --format '{{.Name}} {{.Status}}'
+  shop-ios:
+    if: ${{ contains(github.event.head_commit.message, 'shop only') || contains(github.event.head_commit.message, 'ios only') }}
+    runs-on: macos-26-intel
+    continue-on-error: true
+    timeout-minutes: 45
+    env: { NSUnbufferedIO: "YES" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: bash verify/ios.sh
