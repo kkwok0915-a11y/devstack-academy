@@ -5,6 +5,9 @@ import '@fontsource-variable/atkinson-hyperlegible-next'
 import '@fontsource-variable/atkinson-hyperlegible-mono'
 import './index.css'
 import App from './App.jsx'
+import { keepOffline } from './lib/install.js'
+
+if (import.meta.env.PROD) keepOffline()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

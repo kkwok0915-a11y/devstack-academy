@@ -6,6 +6,7 @@ import { lessonCount, levelOf, readBackup, trackStats, xpOf } from '../lib/progr
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
 import Dialog from '../components/Dialog.jsx';
+import InstallApp from '../components/InstallApp.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 import { Page, PageTitle } from '../components/Shell.jsx';
 
@@ -126,6 +127,7 @@ export default function Progress() {
             ['Lessons finished', `${progress.lessons.length} of ${lessonCount}`],
             ['Exams passed', passed.length],
             ['Cards known', progress.cards.length],
+            ['In your review', Object.keys(progress.review).length],
           ].map(([name, value]) => (
             <div key={name}>
               <dt className="text-mute">{name}</dt>
@@ -184,6 +186,7 @@ export default function Progress() {
         )}
       </section>
 
+      <InstallApp />
       <Backup />
     </Page>
   );

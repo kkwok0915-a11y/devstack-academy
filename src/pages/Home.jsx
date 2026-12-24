@@ -1,6 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { PATHS, TIERS, examById, lessonsOf, trackById } from '../data/index.js';
 import { allLessonsDone, lessonCount, nextLesson, trackStats } from '../lib/progress.js';
+import { dueIds } from '../lib/review.js';
 import { lessonLink } from '../lib/router.js';
 import { useProgress } from '../lib/store.js';
 import Bullet from '../components/Bullet.jsx';
@@ -80,6 +81,20 @@ function Continue({ next }) {
         </p>
       )}
     </div>
+  );
+}
+
+function ReviewLink() {
+  const { progress } = useProgress();
+  const count = dueIds(progress.review).length;
+  if (count === 0) return null;
+  return (
+    <p>
+      <span className="font-semibold">Your review for today:</span>{' '}
+      <a href="#review" className="link">
+        {count === 1 ? '1 question or card' : `${count} questions and cards`}
+      </a>
+    </p>
   );
 }
 
@@ -190,7 +205,7 @@ function Stages({ track, title, children }) {
 const STEPS = [
   ['Read', 'The idea in plain words, and the mistake most people make with it.'],
   ['Code', 'A working example, explained line by line. You can edit and run many of them on the page.'],
-  ['Practise', 'Fill in missing code, use Git in a practice terminal, write a function that is tested for you, or decide what to do in a real situation.'],
+  ['Practise', 'Fill in missing code, use Git in a practice terminal, write functions and React components that are tested for you, or decide what to do in a real situation.'],
   ['Quiz', 'Three questions, with the reason behind each answer. Get two right to finish the lesson.'],
 ];
 
@@ -214,6 +229,7 @@ export default function Home() {
         </div>
         <div className="mt-8 flex flex-col gap-7 md:row-start-2 lg:row-start-auto lg:mt-0 lg:justify-end">
           <Continue next={next} />
+          <ReviewLink />
           <PathChoice />
         </div>
         <div className="mt-10 md:row-span-2 md:mt-0 lg:col-span-2 lg:row-span-1 lg:mt-14">

@@ -206,7 +206,7 @@ export default function Lesson({ lesson, step: requestedStep }) {
           <>
             <Quiz
               lesson={lesson}
-              onFinish={(right) => actions.finishQuiz(lesson.id, right)}
+              onFinish={(right, missedIds) => actions.finishQuiz(lesson.id, right, missedIds)}
               next={whatIsNext(lesson, progress)}
             />
             {lesson.challenge && (

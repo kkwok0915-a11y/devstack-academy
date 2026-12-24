@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import pw from 'playwright-core';
 const OUT=new URL('../../dist/', import.meta.url).pathname; fs.mkdirSync('/tmp/shots',{recursive:true});
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png','.woff2':'font/woff2'};
 export const server=http.createServer((q,s)=>{const p=path.join(OUT,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(p)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':types[path.extname(p)]||'text/plain'});s.end(fs.readFileSync(p))}).listen(0);
 await new Promise(r=>server.on('listening',r)); export const URL0=`http://localhost:${server.address().port}/`;
 export const browser=await pw.chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
