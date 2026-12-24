@@ -34,3 +34,26 @@ export const decide = (prompt, steps) => ({
     choices: choices.map(([text, result]) => ({ text, result })),
   })),
 });
+
+// A React component that is shown while you type, and tested in a real page. `preview` is the
+// element to show. Each test: [what it checks, steps]. src/frame/helpers.js lists everything
+// that the steps can use, such as show(), click(), type() and sees().
+export const react = (prompt, starter, preview, tests, solution, hint) => ({
+  type: 'react',
+  prompt,
+  starter,
+  preview,
+  tests,
+  solution,
+  hint,
+});
+
+// The same for HTML and CSS.
+export const html = (prompt, starter, tests, solution, hint) => ({
+  type: 'html',
+  prompt,
+  starter,
+  tests,
+  solution,
+  hint,
+});

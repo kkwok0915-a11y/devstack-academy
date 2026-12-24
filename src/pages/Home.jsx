@@ -190,7 +190,7 @@ function Stages({ track, title, children }) {
 const STEPS = [
   ['Read', 'The idea in plain words, and the mistake most people make with it.'],
   ['Code', 'A working example, explained line by line. You can edit and run many of them on the page.'],
-  ['Practise', 'Fill in missing code, use Git in a practice terminal, write a function that is tested for you, or decide what to do in a real situation.'],
+  ['Practise', 'Fill in missing code, use Git in a practice terminal, write functions and React components that are tested for you, or decide what to do in a real situation.'],
   ['Quiz', 'Three questions, with the reason behind each answer. Get two right to finish the lesson.'],
 ];
 

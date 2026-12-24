@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, Lightbulb, Play, RotateCcw, X } from 'lucide-react';
+import { Check, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import { filesOf } from '../data/index.js';
 import { BLANK, acceptedAnswers, cleanCommand, isRightAnswer } from '../lib/answers.js';
 import { highlight } from '../lib/highlight.js';
-import { runJavaScript } from '../lib/runner.js';
 import { useSessionState } from '../lib/storage.js';
-import { Output } from './CodeStudy.jsx';
 import Decisions from './Decisions.jsx';
-import Editor from './Editor.jsx';
 import { Hint, Message } from './Message.jsx';
 import Text from './Text.jsx';
+import WriteCode from './WriteCode.jsx';
 
 // ---------------- Fill in the missing code ----------------
 
@@ -18,8 +16,8 @@ import Text from './Text.jsx';
 const FIRST_GAP = 0xe000;
 const GAPS = /([\ue000-\ue0ff])/;
 
-function FillPractice({ lesson, language, onSolved }) {
-  const { code, hint } = lesson.exercise;
+function FillPractice({ id, task, language, onSolved }) {
+  const { code, hint } = task;
   const answers = useMemo(() => [...code.matchAll(BLANK)].map((m) => acceptedAnswers(m[1])), [code]);
   const lines = useMemo(() => {
     let gap = FIRST_GAP;
@@ -28,7 +26,7 @@ function FillPractice({ lesson, language, onSolved }) {
   }, [code, language]);
 
   const nothing = answers.map(() => '');
-  const [saved, setTyped] = useSessionState(`fill:${lesson.id}`, nothing);
+  const [saved, setTyped] = useSessionState(`fill:${id}`, nothing);
   const typed = saved.length === answers.length ? saved : nothing; // the exercise may have changed
   const [marks, setMarks] = useState(null); // true or false for each gap, after checking
   const [tries, setTries] = useState(0);
@@ -145,8 +143,8 @@ function FillPractice({ lesson, language, onSolved }) {
 // Programs that the practice terminal knows. A step can use others as well.
 const PROGRAMS = ['git', 'gh', 'npm', 'node', 'java', 'docker', 'curl'];
 
-function TerminalPractice({ lesson, onSolved }) {
-  const { steps } = lesson.exercise;
+function TerminalPractice({ task, onSolved }) {
+  const { steps } = task;
   const [stepIndex, setStepIndex] = useState(0);
   const [history, setHistory] = useState([]); // [{ command, reply }]
   const [command, setCommand] = useState('');
@@ -271,114 +269,38 @@ function TerminalPractice({ lesson, onSolved }) {
   );
 }
 
-// ---------------- Write a function that is tested for you ----------------
-
-function TestResult({ test: [expression, expected, label], result }) {
-  const Icon = result.passed ? Check : X;
-  return (
-    <li className="flex gap-3 py-2">
-      <Icon
-        className={`mt-1 size-5 shrink-0 ${result.passed ? 'text-good' : 'text-bad'}`}
-        aria-label={result.passed ? 'Passed' : 'Failed'}
-      />
-      <div className="min-w-0">
-        <p className={label ? '' : 'font-mono text-[0.9375rem] break-words'}>{label ?? expression}</p>
-        {!result.passed && (
-          <p className="text-[0.9375rem]">
-            Expected <span className="font-mono">{JSON.stringify(expected)}</span>, but got{' '}
-            <span className="font-mono">{result.got}</span>
-          </p>
-        )}
-      </div>
-    </li>
-  );
-}
-
-function JavaScriptPractice({ lesson, onSolved }) {
-  const { starter, tests, solution, hint } = lesson.exercise;
-  const [code, setCode] = useSessionState(`js:${lesson.id}`, starter);
-  const [result, setResult] = useState(null);
-  const [running, setRunning] = useState(false);
-  const [tries, setTries] = useState(0);
-  const [showHint, setShowHint] = useState(false);
-  const solved = result?.results?.every((test) => test.passed) ?? false;
-
-  async function check() {
-    setRunning(true);
-    const next = await runJavaScript(code, tests);
-    setResult(next);
-    setRunning(false);
-    setTries((n) => n + 1);
-    if (next.results?.every((test) => test.passed)) onSolved();
-  }
-
-  return (
-    <div>
-      <div className="overflow-hidden rounded-lg bg-code-ground text-code-ink">
-        <Editor value={code} onChange={setCode} language="js" label="Your code" />
-        {(result?.logs.length > 0 || result?.error) && <Output result={result} />}
-      </div>
-
-      {result?.results && (
-        <section className="mt-4" aria-live="polite">
-          <h3 className="text-lg">Tests</h3>
-          <ul className="mt-1 divide-y divide-rule border-y border-rule">
-            {tests.map((item, i) => (
-              <TestResult key={item[0]} test={item} result={result.results[i]} />
-            ))}
-          </ul>
-        </section>
-      )}
-      {solved && <Message good>Every test passed. Nice work.</Message>}
-      {showHint && !solved && <Hint>{hint}</Hint>}
-
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" onClick={check} disabled={running} className="btn btn-main">
-          <Play className="size-4" aria-hidden="true" /> {running ? 'Running' : 'Run the tests'}
-        </button>
-        {!solved && !showHint && (
-          <button type="button" onClick={() => setShowHint(true)} className="btn btn-quiet">
-            <Lightbulb className="size-4" aria-hidden="true" /> Hint
-          </button>
-        )}
-        {!solved && tries >= 2 && (
-          <button type="button" onClick={() => setCode(solution)} className="btn btn-quiet">
-            <Eye className="size-4" aria-hidden="true" /> Show a solution
-          </button>
-        )}
-        {code !== starter && (
-          <button
-            type="button"
-            className="btn btn-quiet"
-            onClick={() => {
-              setCode(starter);
-              setResult(null);
-            }}
-          >
-            <RotateCcw className="size-4" aria-hidden="true" /> Reset
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 const KINDS = {
   fill: FillPractice,
   terminal: TerminalPractice,
-  js: JavaScriptPractice,
+  js: WriteCode,
+  react: WriteCode,
+  html: WriteCode,
   decide: Decisions,
 };
 
-export default function Practice({ lesson, onSolved }) {
-  const Kind = KINDS[lesson.exercise.type];
-  const language = lesson.exercise.lang ?? filesOf(lesson)[0].lang;
+function Task({ lesson, task, onSolved, name = '' }) {
+  const Kind = KINDS[task.type];
+  const language = task.lang ?? filesOf(lesson)[0].lang;
+  return (
+    <>
+      <p className="mb-5 max-w-[65ch] text-lg">
+        <Text>{task.prompt}</Text>
+      </p>
+      <Kind id={`${lesson.id}${name}`} task={task} language={language} onSolved={onSolved} />
+    </>
+  );
+}
+
+export default function Practice({ lesson, onSolved, onBuilt }) {
   return (
     <div>
-      <p className="mb-5 max-w-[65ch] text-lg">
-        <Text>{lesson.exercise.prompt}</Text>
-      </p>
-      <Kind lesson={lesson} language={language} onSolved={onSolved} />
+      <Task lesson={lesson} task={lesson.exercise} onSolved={onSolved} />
+      {lesson.build && (
+        <section className="mt-12 border-t-4 border-line pt-5">
+          <h2 className="mb-3 text-2xl">Now write it yourself</h2>
+          <Task lesson={lesson} task={lesson.build} name=":build" onSolved={onBuilt} />
+        </section>
+      )}
     </div>
   );
 }
