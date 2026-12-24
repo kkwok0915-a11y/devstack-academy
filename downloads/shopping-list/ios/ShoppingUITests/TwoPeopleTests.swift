@@ -17,6 +17,7 @@ final class TwoPeopleTests: XCTestCase {
     let groceries = app.staticTexts["Groceries"]
     XCTAssert(groceries.waitForExistence(timeout: 20))
     XCTAssertFalse(app.staticTexts["Party"].exists, "The party is a surprise for Mia")
+    keepPicture("Lists")
     groceries.tap()
 
     // Mia adds something, and ticks it off.
@@ -45,6 +46,15 @@ final class TwoPeopleTests: XCTestCase {
       saved = try await itemsForTom().first { $0["name"] as? String == mias }
     }
     XCTAssertEqual(saved?["done"] as? Bool, true)
+    keepPicture("Groceries")
+  }
+
+  // You find the pictures in the test report, below the test.
+  private func keepPicture(_ name: String) {
+    let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    picture.name = name
+    picture.lifetime = .keepAlways
+    add(picture)
   }
 
   // MARK: Tom, without an app

@@ -17,7 +17,8 @@ export function followRequest(req, res, next) {
   journey.run(id, () => {
     res.on('finish', () => {
       const ms = Math.round(performance.now() - start);
-      log('answered', { method: req.method, path: req.path, status: res.statusCode, ms });
+      const path = req.originalUrl.split('?')[0];
+      log('answered', { method: req.method, path, status: res.statusCode, ms });
     });
     next();
   });
