@@ -62,7 +62,8 @@ final class TwoPeopleTests: XCTestCase {
   }
 
   private func tomsToken() async throws -> String {
-    try await XCTUnwrap(ask("auth/sign-in", method: "POST", body: ["userId": "tom"])["access"] as? String)
+    let tokens = try await ask("auth/sign-in", method: "POST", body: ["userId": "tom"])
+    return try XCTUnwrap(tokens["access"] as? String)
   }
 
   private func addAsTom(_ name: String) async throws {
@@ -72,6 +73,7 @@ final class TwoPeopleTests: XCTestCase {
   }
 
   private func itemsForTom() async throws -> [[String: Any]] {
-    try await ask("lists/7/items", token: tomsToken())["items"] as? [[String: Any]] ?? []
+    let answer = try await ask("lists/7/items", token: tomsToken())
+    return try XCTUnwrap(answer["items"] as? [[String: Any]])
   }
 }

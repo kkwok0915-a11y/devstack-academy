@@ -28,8 +28,9 @@ JS
   for i in $(seq 40); do curl -fs localhost:3000/health && break; sleep 1; done; echo ;;
 build)
   limit 900 xcodebuild build-for-testing -project ios/Shopping.xcodeproj -scheme Shopping -destination "id=$PHONE" -derivedDataPath /tmp/dd > /tmp/build.txt 2>&1
-  grep -E "error:|warning:|BUILD" /tmp/build.txt | sort -u | head -60 ;;
-unit) run ShoppingTests 420 ;;
+  tail -1 /tmp/boot.txt; grep -E "error:|warning:|BUILD" /tmp/build.txt | sort -u | head -60 ;;
+unit) grep -q "BUILD FAILED" /tmp/build.txt && exit 1
+  limit 400 xcrun simctl bootstatus $PHONE -b | tail -1; run ShoppingTests 420 ;;
 ui)
   ( for i in $(seq 200); do limit 20 xcrun simctl io $PHONE screenshot --type=jpeg /tmp/shot-$(printf %03d $i).jpg; sleep 2; done ) >/dev/null 2>&1 & SHOTS=$!
   run ShoppingUITests 600; kill $SHOTS; tail -5 /tmp/node.log ;;
